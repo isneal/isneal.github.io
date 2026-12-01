@@ -1,22 +1,20 @@
 name: Deploy to Github Pages
 
-# 添加这一段，强制使用 Node 24
 env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 on:
     push:
         branches: [master]
     pull_request:
         branches: [master]
+    workflow_dispatch:
 
 jobs:
     build:
         runs-on: ubuntu-latest
 
         permissions:
-            # Give the default GITHUB_TOKEN write permission to commit and push the
-            # added or changed files to the repository.
             contents: write
 
         steps:
@@ -35,18 +33,26 @@ jobs:
             - uses: actions/setup-go@v5
               with:
                   go-version: "^1.17.0"
-            - run: go version
 
             - name: Setup Hugo
-              uses: peaceiris/actions-hugo@v3
+              uses: peaceiris/actions-hugo@v3.3.0
               with:
-                  hugo-version: "latest"
+                  hugo-version: "0.171.0"
                   extended: true
+                  dart-sass-version: "1.108.2"
+
+            - name: Check environment
+              run: |
+                  go version
+                  hugo version
+                  sass --version
+                  which sass
 
             - name: Build
               run: hugo --minify --gc
 
             - name: Deploy 🚀
+              if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
               uses: JamesIves/github-pages-deploy-action@v4
               with:
                   branch: gh-pages

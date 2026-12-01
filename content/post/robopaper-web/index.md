@@ -1,5 +1,5 @@
 ---
-title: RoboPaper：把文献管理、PDF 阅读和 Git 同步装进一个网页
+title: RoboPaper: Robot-Related Paper Management Platform
 description: 一个没有自建后端的个人文献库：设计思路、技术路线与功能实现
 slug: robopaper-web
 date: 2026-12-01 13:45:00+0800

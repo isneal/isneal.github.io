@@ -1,0 +1,1255 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Neal</title><link>https://isneal.github.io/</link><description>Recent content on Neal</description><generator>Hugo -- gohugo.io</generator><language>en-us</language><lastBuildDate>Tue, 01 Dec 2026 13:45:00 +0800</lastBuildDate><atom:link href="https://isneal.github.io/index.xml" rel="self" type="application/rss+xml"/><item><title>Stop being patient and start asking yourself, how do I accomplish my 10 year plan in 6 months?</title><link>https://isneal.github.io/p/top/</link><pubDate>Mon, 03 Nov 2025 00:00:00 +0800</pubDate><guid>https://isneal.github.io/p/top/</guid><description>&lt;img src="https://isneal.github.io/p/top/mission_feature.webp" alt="Featured image of post Stop being patient and start asking yourself, how do I accomplish my 10 year plan in 6 months?" /&gt;</description></item><item><title>RoboPaper Robot-Related Paper Management Platform</title><link>https://isneal.github.io/p/robopaper-web/</link><pubDate>Tue, 01 Dec 2026 13:45:00 +0800</pubDate><guid>https://isneal.github.io/p/robopaper-web/</guid><description>&lt;blockquote&gt;
+&lt;p&gt;在线体验：&lt;a class="link" href="https://robopaper.github.io/" target="_blank" rel="noopener"
+&gt;robopaper.github.io&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;前端代码：&lt;a class="link" href="https://github.com/RoboPaper/robopaper.github.io" target="_blank" rel="noopener"
+&gt;RoboPaper/robopaper.github.io&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;数据仓库：私有 GitHub 仓库，不公开。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;读论文的时候，最麻烦的往往不是“读”，而是读之前的整理和读之后的找回：PDF 散在下载目录里，文件名各不相同；读完的进度、笔记、重要程度记在不同地方；想按研究方向找一篇很久以前看过的论文，只能靠回忆和搜索历史。&lt;/p&gt;
+&lt;p&gt;我想要的是一个足够轻、但又能真正每天使用的个人文献库：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;打开网页就能看论文，不依赖本地客户端；&lt;/li&gt;
+&lt;li&gt;PDF、分类、标签、笔记和阅读进度都在自己的账号下；&lt;/li&gt;
+&lt;li&gt;不需要维护服务器、数据库和对象存储；&lt;/li&gt;
+&lt;li&gt;数据可以备份、可以迁移，不被某个 SaaS 锁死。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;最后做出来的就是 &lt;strong&gt;RoboPaper&lt;/strong&gt;。它不是一个要替代 Zotero 的“大而全”产品，而是一个围绕个人研究工作流设计的 Web 工具：&lt;strong&gt;GitHub 负责存数据，浏览器负责交互和阅读，GitHub Pages 负责部署&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://raw.githubusercontent.com/RoboPaper/robopaper.github.io/main/docs/screenshots/ui-refactor/after/overview-light.png"
+loading="lazy"
+alt="RoboPaper Overview"
+&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;图 1：Overview。左侧是共享导航，右侧是论文表格和筛选条件。&lt;/em&gt;&lt;/p&gt;
+&lt;h2 id="先看它有什么"&gt;先看它有什么
+&lt;/h2&gt;&lt;p&gt;RoboPaper 目前覆盖了一条完整的个人文献工作流：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;入库&lt;/strong&gt;：上传本地 PDF，或者粘贴 arXiv 链接/ID 自动抓取元数据和 PDF；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;整理&lt;/strong&gt;：多级分类、标签、重要程度、阅读状态、批量修改；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;检索&lt;/strong&gt;：按标题、作者、分类、标签、arXiv ID、DOI 搜索，&lt;code&gt;Cmd/Ctrl + K&lt;/code&gt; 打开全局搜索；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;阅读&lt;/strong&gt;：PDF 缩放、翻页、目录、缩略图、文本搜索、旋转、下载，支持 Auto、Original、Night、Sepia 四种页面颜色；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;记录&lt;/strong&gt;：Markdown 笔记、1–5 星重要程度、阅读进度、最近阅读；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;同步&lt;/strong&gt;：阅读位置空闲 20 秒后自动保存，也可以手动 &lt;strong&gt;Sync now&lt;/strong&gt;；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;管理&lt;/strong&gt;：重命名分类时同步移动 PDF，删除论文时可选删除附件，支持导出 JSON 和 BibTeX；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;多端&lt;/strong&gt;：桌面端可拖动调整左右侧栏，窄屏下 Inspector 自动变成抽屉。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;界面不是“论文列表 + PDF iframe”的简单拼接。Overview 和 Reader 共用一套导航、主题和筛选状态，论文在列表和阅读器之间切换时不会丢失上下文。&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://raw.githubusercontent.com/RoboPaper/robopaper.github.io/main/docs/screenshots/ui-refactor/after/reader-dark.png"
+loading="lazy"
+alt="Reader"
+&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;图 2：Reader。左侧仍是文献库，右侧是 PDF 和可折叠的论文 Inspector。&lt;/em&gt;&lt;/p&gt;
+&lt;h2 id="总体思路把-github-当作后端"&gt;总体思路：把 GitHub 当作后端
+&lt;/h2&gt;&lt;p&gt;RoboPaper 没有自建后端，也没有数据库。整个系统可以概括成下面这张图：&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt; 1
+&lt;/span&gt;&lt;span class="lnt"&gt; 2
+&lt;/span&gt;&lt;span class="lnt"&gt; 3
+&lt;/span&gt;&lt;span class="lnt"&gt; 4
+&lt;/span&gt;&lt;span class="lnt"&gt; 5
+&lt;/span&gt;&lt;span class="lnt"&gt; 6
+&lt;/span&gt;&lt;span class="lnt"&gt; 7
+&lt;/span&gt;&lt;span class="lnt"&gt; 8
+&lt;/span&gt;&lt;span class="lnt"&gt; 9
+&lt;/span&gt;&lt;span class="lnt"&gt;10
+&lt;/span&gt;&lt;span class="lnt"&gt;11
+&lt;/span&gt;&lt;span class="lnt"&gt;12
+&lt;/span&gt;&lt;span class="lnt"&gt;13
+&lt;/span&gt;&lt;span class="lnt"&gt;14
+&lt;/span&gt;&lt;span class="lnt"&gt;15
+&lt;/span&gt;&lt;span class="lnt"&gt;16
+&lt;/span&gt;&lt;span class="lnt"&gt;17
+&lt;/span&gt;&lt;span class="lnt"&gt;18
+&lt;/span&gt;&lt;span class="lnt"&gt;19
+&lt;/span&gt;&lt;span class="lnt"&gt;20
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;┌──────────────────────────────────────────────┐
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ Browser │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ React SPA │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ ├─ Overview / Reader / Settings │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ ├─ workspace state + operation validation │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ ├─ GitHub REST client │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ └─ EmbedPDF + PDFium WASM │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;└───────────────────┬──────────────────────────┘
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; │ HTTPS + fine-grained PAT
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; ▼
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;┌──────────────────────────────────────────────┐
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ Private GitHub repository: paper-library │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ papers.json │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ categories.json │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ tags.json │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ pdfs/&amp;lt;category&amp;gt;/&amp;lt;paper-title&amp;gt;.pdf │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ .github/workflows/ (arXiv import) │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;└──────────────────────────────────────────────┘
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;前端是纯静态站点，部署在 GitHub Pages 上。用户通过一个细粒度的 Personal Access Token 访问自己的私有数据仓库。所有读写都直接走 GitHub REST API；浏览器不经过我的服务器，我也没有任何服务器可以接触用户的论文。&lt;/p&gt;
+&lt;p&gt;这套方案最直接的好处是：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;没有运维成本&lt;/strong&gt;：没有数据库迁移、对象存储、队列和定时任务服务器；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;数据是自己的&lt;/strong&gt;：JSON 和 PDF 都在自己的 GitHub 仓库里，随时可以 clone、备份、迁移；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;天然有版本历史&lt;/strong&gt;：每次修改都是一个 Git commit，误删可以回滚；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;权限边界清晰&lt;/strong&gt;：PAT 只授予一个数据仓库的 Contents / Actions 权限；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;部署简单&lt;/strong&gt;：&lt;code&gt;git push&lt;/code&gt; 之后 GitHub Pages 自动构建。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;代价也很明显：GitHub 不是为“文档数据库”设计的，浏览器端要自己处理并发、冲突和文件大小限制。这些取舍后面会详细说。&lt;/p&gt;
+&lt;h2 id="数据模型三个索引--一棵-pdf-目录"&gt;数据模型：三个索引 + 一棵 PDF 目录
+&lt;/h2&gt;&lt;p&gt;数据仓库的结构大致如下：&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt; 1
+&lt;/span&gt;&lt;span class="lnt"&gt; 2
+&lt;/span&gt;&lt;span class="lnt"&gt; 3
+&lt;/span&gt;&lt;span class="lnt"&gt; 4
+&lt;/span&gt;&lt;span class="lnt"&gt; 5
+&lt;/span&gt;&lt;span class="lnt"&gt; 6
+&lt;/span&gt;&lt;span class="lnt"&gt; 7
+&lt;/span&gt;&lt;span class="lnt"&gt; 8
+&lt;/span&gt;&lt;span class="lnt"&gt; 9
+&lt;/span&gt;&lt;span class="lnt"&gt;10
+&lt;/span&gt;&lt;span class="lnt"&gt;11
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;paper-library/
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;├── papers.json
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;├── categories.json
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;├── tags.json
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;├── pdfs/
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ ├── RL/
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ │ └── Example-Paper.pdf
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ └── VLA/
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ └── Another-Paper.pdf
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;└── .github/
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; └── workflows/
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;&lt;code&gt;papers.json&lt;/code&gt; 是论文主索引，每篇论文大致长这样：&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt; 1
+&lt;/span&gt;&lt;span class="lnt"&gt; 2
+&lt;/span&gt;&lt;span class="lnt"&gt; 3
+&lt;/span&gt;&lt;span class="lnt"&gt; 4
+&lt;/span&gt;&lt;span class="lnt"&gt; 5
+&lt;/span&gt;&lt;span class="lnt"&gt; 6
+&lt;/span&gt;&lt;span class="lnt"&gt; 7
+&lt;/span&gt;&lt;span class="lnt"&gt; 8
+&lt;/span&gt;&lt;span class="lnt"&gt; 9
+&lt;/span&gt;&lt;span class="lnt"&gt;10
+&lt;/span&gt;&lt;span class="lnt"&gt;11
+&lt;/span&gt;&lt;span class="lnt"&gt;12
+&lt;/span&gt;&lt;span class="lnt"&gt;13
+&lt;/span&gt;&lt;span class="lnt"&gt;14
+&lt;/span&gt;&lt;span class="lnt"&gt;15
+&lt;/span&gt;&lt;span class="lnt"&gt;16
+&lt;/span&gt;&lt;span class="lnt"&gt;17
+&lt;/span&gt;&lt;span class="lnt"&gt;18
+&lt;/span&gt;&lt;span class="lnt"&gt;19
+&lt;/span&gt;&lt;span class="lnt"&gt;20
+&lt;/span&gt;&lt;span class="lnt"&gt;21
+&lt;/span&gt;&lt;span class="lnt"&gt;22
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-json" data-lang="json"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;id&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;paper_...&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;title&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;Example Paper&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;authors&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;...&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;],&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;year&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="mi"&gt;2026&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;venue&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;arXiv&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;arxiv_id&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;2608.19182&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;category_ids&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;category-rl&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;],&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;tag_ids&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;tag-sim2real&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;],&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;importance&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="mi"&gt;4&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;status&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;reading&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;notes&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;...&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;pdf&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;path&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;pdfs/RL/Example-Paper.pdf&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;sha256&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;...&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;size_bytes&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="mi"&gt;20085674&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;},&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;reading_progress&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;page&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="mi"&gt;3&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;zoom&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;page-width&amp;#34;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;分类和标签分别放在 &lt;code&gt;categories.json&lt;/code&gt;、&lt;code&gt;tags.json&lt;/code&gt;。分类通过 &lt;code&gt;parent_id&lt;/code&gt; 和 &lt;code&gt;order&lt;/code&gt; 表达层级与排序；一篇论文可以有多个分类，也可以有多个标签。&lt;strong&gt;分类是“文件夹语义”，标签是“横向属性”&lt;/strong&gt;，两者不混在一起。&lt;/p&gt;
+&lt;p&gt;PDF 的路径采用可读的：&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;pdfs/&amp;lt;primary-category&amp;gt;/&amp;lt;paper-title&amp;gt;.pdf
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;重名时追加数字后缀。这样即使脱离 RoboPaper，只看仓库也能快速找到文件。代价是重命名论文标题、修改主分类或重命名分类时，需要同时移动 PDF；这部分逻辑放在同一个 commit 里完成。&lt;/p&gt;
+&lt;h2 id="写入路径用-git-commit-当事务"&gt;写入路径：用 Git commit 当“事务”
+&lt;/h2&gt;&lt;p&gt;这是整个项目最关键、也最容易出问题的部分。&lt;/p&gt;
+&lt;p&gt;浏览器端的每次写操作大致遵循下面的流程：&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;span class="lnt"&gt;3
+&lt;/span&gt;&lt;span class="lnt"&gt;4
+&lt;/span&gt;&lt;span class="lnt"&gt;5
+&lt;/span&gt;&lt;span class="lnt"&gt;6
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;1. 读取分支 HEAD
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;2. 拉取 HEAD 上的三个 JSON 索引
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;3. 在本地应用一个“窄操作”
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;4. 校验新的 Library
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;5. 创建 blob / tree / commit
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;6. 以 non-force 方式推进分支
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;伪代码大概是：&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt; 1
+&lt;/span&gt;&lt;span class="lnt"&gt; 2
+&lt;/span&gt;&lt;span class="lnt"&gt; 3
+&lt;/span&gt;&lt;span class="lnt"&gt; 4
+&lt;/span&gt;&lt;span class="lnt"&gt; 5
+&lt;/span&gt;&lt;span class="lnt"&gt; 6
+&lt;/span&gt;&lt;span class="lnt"&gt; 7
+&lt;/span&gt;&lt;span class="lnt"&gt; 8
+&lt;/span&gt;&lt;span class="lnt"&gt; 9
+&lt;/span&gt;&lt;span class="lnt"&gt;10
+&lt;/span&gt;&lt;span class="lnt"&gt;11
+&lt;/span&gt;&lt;span class="lnt"&gt;12
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-ts" data-lang="ts"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="kr"&gt;const&lt;/span&gt; &lt;span class="nx"&gt;head&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="k"&gt;await&lt;/span&gt; &lt;span class="nx"&gt;getRef&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="nx"&gt;branch&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="kr"&gt;const&lt;/span&gt; &lt;span class="nx"&gt;library&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="k"&gt;await&lt;/span&gt; &lt;span class="nx"&gt;loadIndexes&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="nx"&gt;head&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="kr"&gt;const&lt;/span&gt; &lt;span class="nx"&gt;next&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="nx"&gt;applyOperation&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="nx"&gt;library&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="nx"&gt;operation&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nx"&gt;validateLibrary&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="nx"&gt;next&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="kr"&gt;const&lt;/span&gt; &lt;span class="nx"&gt;commit&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="k"&gt;await&lt;/span&gt; &lt;span class="nx"&gt;createCommit&lt;/span&gt;&lt;span class="p"&gt;({&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nx"&gt;parent&lt;/span&gt;: &lt;span class="kt"&gt;head&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nx"&gt;files&lt;/span&gt;: &lt;span class="kt"&gt;changedFiles&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="nx"&gt;next&lt;/span&gt;&lt;span class="p"&gt;),&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;})&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="k"&gt;await&lt;/span&gt; &lt;span class="nx"&gt;updateRef&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="nx"&gt;branch&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="nx"&gt;commit&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;&lt;span class="nx"&gt;force&lt;/span&gt;: &lt;span class="kt"&gt;false&lt;/span&gt;&lt;span class="p"&gt;})&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;这里的几个设计点很重要：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;不 force push&lt;/strong&gt;。如果远端在读取和提交之间前进了，更新会失败，然后重新读取、重新应用操作、再提交。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;一次操作一个 commit&lt;/strong&gt;。论文元数据、分类变化和 PDF 移动尽量放在同一个 commit 里，避免出现“索引已经改了，但 PDF 还在旧目录”的中间状态。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;移动 PDF 不重新上传&lt;/strong&gt;。Git 的 blob 是不可变的，移动文件时复用原来的 blob SHA，只改 tree；对于几十 MB 的 PDF，这能省掉一次完整的下载和上传。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;旧表单不会盲目覆盖新数据&lt;/strong&gt;。如果用户打开编辑框后，远端已有更新，提交时会比较原始字段，避免把别人刚改的内容覆盖掉。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;GitHub 的 Git Database API 不提供传统数据库那种事务，但“读 HEAD → 构造一个基于该 HEAD 的 commit → 非强制推进 ref”这个模式，已经能满足个人文献库的并发需求。&lt;/p&gt;
+&lt;h2 id="技术路线"&gt;技术路线
+&lt;/h2&gt;&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;层&lt;/th&gt;
+&lt;th&gt;选择&lt;/th&gt;
+&lt;th&gt;原因&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;UI&lt;/td&gt;
+&lt;td&gt;React 19 + TypeScript + Vite&lt;/td&gt;
+&lt;td&gt;组件化、类型安全、静态构建简单&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;样式&lt;/td&gt;
+&lt;td&gt;Tailwind CSS 4 + Radix UI / Shadcn&lt;/td&gt;
+&lt;td&gt;快速搭建一致的设计系统，可访问性好&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;表格&lt;/td&gt;
+&lt;td&gt;TanStack Table&lt;/td&gt;
+&lt;td&gt;排序、筛选、分页、列宽和行选择能力完整&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;可调整布局&lt;/td&gt;
+&lt;td&gt;React Resizable Panels + 自定义拖拽条&lt;/td&gt;
+&lt;td&gt;Reader 的 PDF/Inspector 分割，以及可拖动的文献库侧栏&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;PDF&lt;/td&gt;
+&lt;td&gt;EmbedPDF + 本地 PDFium WASM&lt;/td&gt;
+&lt;td&gt;浏览器内渲染，支持文本选择、搜索和主题处理&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;搜索&lt;/td&gt;
+&lt;td&gt;Fuse.js&lt;/td&gt;
+&lt;td&gt;在本地索引上做模糊搜索，不需要后端&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;数据&lt;/td&gt;
+&lt;td&gt;GitHub REST API + Git Database API&lt;/td&gt;
+&lt;td&gt;直接读写私有仓库，无自建服务&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;异步任务&lt;/td&gt;
+&lt;td&gt;GitHub Actions&lt;/td&gt;
+&lt;td&gt;下载 arXiv PDF、提交结果，不依赖用户保持页面打开&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;测试&lt;/td&gt;
+&lt;td&gt;Vitest + Playwright&lt;/td&gt;
+&lt;td&gt;单元测试和 Chromium/WebKit 端到端回归&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3 id="为什么用哈希路由"&gt;为什么用哈希路由
+&lt;/h3&gt;&lt;p&gt;站点是纯静态的，没有服务端 rewrite。路由使用：&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;span class="lnt"&gt;3
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;#/
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;#/reader/&amp;lt;paper-id&amp;gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;#/settings/&amp;lt;section&amp;gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;哈希路由刷新时不会向服务器请求一个不存在的路径，GitHub Pages 不需要额外配置。论文 ID 直接出现在 URL 里，刷新、分享和浏览器前进/后退都能工作。&lt;/p&gt;
+&lt;h3 id="为什么-pdf-阅读器要自托管"&gt;为什么 PDF 阅读器要自托管
+&lt;/h3&gt;&lt;p&gt;EmbedPDF 需要 PDF worker、字体和 PDFium 的 WASM 资源。RoboPaper 把这些资源作为 Vite 构建产物放在同源路径下，而不是从 CDN 加载：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;不依赖第三方 CDN 的可用性；&lt;/li&gt;
+&lt;li&gt;不把阅读行为暴露给额外域名；&lt;/li&gt;
+&lt;li&gt;和 GitHub Pages 的静态部署方式匹配；&lt;/li&gt;
+&lt;li&gt;可以通过同源策略控制资源加载。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;PDF 字节从私有仓库的 Contents API 读取后，会先检查索引中的大小和 SHA-256，再交给 PDFium 渲染。阅读器只拿到一个本地的 &lt;code&gt;File&lt;/code&gt;，不需要把 PDF 再上传到另一个服务。&lt;/p&gt;
+&lt;h2 id="页面与交互"&gt;页面与交互
+&lt;/h2&gt;&lt;h3 id="共享的文献库侧栏"&gt;共享的文献库侧栏
+&lt;/h3&gt;&lt;p&gt;Overview 和 Reader 共用同一个侧栏。它包含：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Workspace&lt;/strong&gt;：Overview / Reader / Settings；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Library&lt;/strong&gt;：All papers、Inbox、Recently added、Recently read；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Categories&lt;/strong&gt;：可折叠的递归分类树；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Tags&lt;/strong&gt;：标签过滤；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Papers&lt;/strong&gt;：当前筛选条件下的论文。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;分类树的交互刻意区分了“展开”和“选中”：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;点击左侧箭头只展开/折叠，不改变主页面；&lt;/li&gt;
+&lt;li&gt;点击分类名称会回到 Overview，并显示该分类及所有子分类下的论文；&lt;/li&gt;
+&lt;li&gt;支持键盘 Enter/Space 选中，左右方向键折叠/展开；&lt;/li&gt;
+&lt;li&gt;分类的展开状态和侧栏宽度会持久化；分类/标签的筛选是当前会话状态。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;侧栏本身可以拖动调整宽度，宽度保存在 localStorage 中；双击边缘恢复默认值。Reader 右侧的 PDF/Inspector 分割线也可以拖动，两个宽度互不影响。&lt;/p&gt;
+&lt;h3 id="overview"&gt;Overview
+&lt;/h3&gt;&lt;p&gt;Overview 提供两种浏览方式：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;表格视图&lt;/strong&gt;：按标题、作者、年份、分类、标签、重要程度、状态等列排序和筛选；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;文件夹视图&lt;/strong&gt;：按分类层级展开，适合按研究方向浏览。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;表格支持多选，然后把选中的论文批量加入分类或标签，或者批量修改阅读状态。论文行支持拖拽到分类上移动；按住 Shift 拖拽则是“追加分类”，不是替换。&lt;/p&gt;
+&lt;h3 id="reader"&gt;Reader
+&lt;/h3&gt;&lt;p&gt;Reader 是一个独立的哈希路由页面，但复用同一个侧栏。页面主体分为 PDF 和 Inspector 两部分：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;PDF 工具栏提供翻页、目录、缩略图、缩放、文本搜索、旋转和下载；&lt;/li&gt;
+&lt;li&gt;Inspector 显示元数据、标签、重要程度、阅读状态和 Markdown 笔记；&lt;/li&gt;
+&lt;li&gt;窄屏时 Inspector 自动变为右侧抽屉；&lt;/li&gt;
+&lt;li&gt;最大化按钮可以临时隐藏 Inspector，专注阅读。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;阅读位置不是每次滚动都写 GitHub，而是空闲 20 秒后同步一次；关闭页面前可以点击 &lt;strong&gt;Sync now&lt;/strong&gt; 立即保存。这样既不会频繁产生 commit，也不会轻易丢失进度。&lt;/p&gt;
+&lt;h2 id="arxiv-导入把下载交给-actions"&gt;arXiv 导入：把“下载”交给 Actions
+&lt;/h2&gt;&lt;p&gt;arXiv 导入分两个阶段，外部抓取都交给 GitHub Actions，浏览器只负责输入、展示和确认。&lt;/p&gt;
+&lt;p&gt;第一阶段是 &lt;strong&gt;preview&lt;/strong&gt;：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;用户粘贴 &lt;code&gt;https://arxiv.org/abs/...&lt;/code&gt;、PDF 链接或 arXiv ID；&lt;/li&gt;
+&lt;li&gt;前端解析出规范化的 ID 和版本；&lt;/li&gt;
+&lt;li&gt;浏览器通过 &lt;code&gt;workflow_dispatch&lt;/code&gt; 触发 preview 工作流；&lt;/li&gt;
+&lt;li&gt;Action 从 arXiv 拉取元数据，把结果写到私有 job-result 分支；&lt;/li&gt;
+&lt;li&gt;前端轮询 workflow 状态，读取结果并展示标题、作者、摘要、年份等；&lt;/li&gt;
+&lt;li&gt;用户确认，必要时修改字段。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;第二阶段是 &lt;strong&gt;import&lt;/strong&gt;：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;浏览器再次触发工作流，带上用户确认后的元数据和固定版本；&lt;/li&gt;
+&lt;li&gt;Action 下载那个 arXiv 版本；&lt;/li&gt;
+&lt;li&gt;校验 PDF，写入 &lt;code&gt;pdfs/&amp;lt;category&amp;gt;/...&lt;/code&gt;；&lt;/li&gt;
+&lt;li&gt;更新三个 JSON 索引，创建一个 commit；&lt;/li&gt;
+&lt;li&gt;把结果写到私有 job-result 分支；&lt;/li&gt;
+&lt;li&gt;前端读取结果，清理临时分支。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;这样做的好处很实际：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;arXiv 的 PDF 下载和元数据抓取都放在 runner 上，浏览器不需要处理跨域和大文件；&lt;/li&gt;
+&lt;li&gt;固定版本号，避免“今天导入的 PDF 和明天再下载的不是同一版”；&lt;/li&gt;
+&lt;li&gt;结果通过 Git 分支回传，浏览器用同一套 GitHub 认证读取，不需要开放 artifact 下载；&lt;/li&gt;
+&lt;li&gt;如果论文已经存在，更新版本时会保留用户自己的评分、状态、笔记、阅读位置、分类和标签。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id="一些真实的取舍"&gt;一些真实的取舍
+&lt;/h2&gt;&lt;h3 id="1-github-不是数据库"&gt;1. GitHub 不是数据库
+&lt;/h3&gt;&lt;p&gt;它没有 SQL、没有事务、没有服务端查询。所有“查询”都在浏览器里完成，所有“事务”都要自己用 commit 模拟。&lt;/p&gt;
+&lt;p&gt;这换来了零运维和数据可迁移，但也意味着：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;数据量大时，浏览器需要把索引全部拉下来；&lt;/li&gt;
+&lt;li&gt;并发写入要靠 non-force ref 更新和重试；&lt;/li&gt;
+&lt;li&gt;跨多个仓库的关联查询不适合；&lt;/li&gt;
+&lt;li&gt;大文件和历史增长要自己控制。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;所以 RoboPaper 的定位很明确：&lt;strong&gt;个人或小团队的文献库&lt;/strong&gt;，不是多租户 SaaS。&lt;/p&gt;
+&lt;h3 id="2-全局搜索搜的是元数据不是所有-pdf-全文"&gt;2. 全局搜索搜的是元数据，不是所有 PDF 全文
+&lt;/h3&gt;&lt;p&gt;Overview 的搜索基于本地 JSON 索引，覆盖标题、作者、标签、分类、arXiv ID、DOI 等字段。它不会预先解析所有 PDF 做全文索引。&lt;/p&gt;
+&lt;p&gt;PDF 内部的全文搜索由 Reader 提供，范围是当前打开的论文。这是一个有意的取舍：对个人库来说，元数据搜索已经能解决大多数“找论文”的问题；全量 PDF 解析会显著增加构建、存储和隐私成本。&lt;/p&gt;
+&lt;h3 id="3-token-安全是静态应用绕不开的问题"&gt;3. Token 安全是静态应用绕不开的问题
+&lt;/h3&gt;&lt;p&gt;RoboPaper 使用 fine-grained PAT，只授予一个私有数据仓库的 Contents 和 Actions 权限。默认把 token 放在 &lt;strong&gt;sessionStorage&lt;/strong&gt;，关闭标签页就失效；只有用户显式勾选 &lt;strong&gt;Remember this device&lt;/strong&gt; 才写入 localStorage。&lt;/p&gt;
+&lt;p&gt;即使如此，token 仍然可被同源脚本读取。因此：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;不要在不可信的设备上勾选记住；&lt;/li&gt;
+&lt;li&gt;不要给 token 超过必要的仓库和权限；&lt;/li&gt;
+&lt;li&gt;怀疑泄露时立即在 GitHub 撤销；&lt;/li&gt;
+&lt;li&gt;Disconnect 会清理凭据、本地库和 PDF 缓存。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="4-文件大小和-git-历史"&gt;4. 文件大小和 Git 历史
+&lt;/h3&gt;&lt;p&gt;单篇 PDF 上传限制为 25 MiB。GitHub 对单个文件、仓库大小和历史体积都有自己的限制，PDF 又通常是二进制大文件，所以这个项目更适合“个人论文库”，不适合把整个实验室的论文都塞进一个仓库。&lt;/p&gt;
+&lt;h3 id="5-没有示例数据的空状态"&gt;5. 没有示例数据的空状态
+&lt;/h3&gt;&lt;p&gt;未连接 GitHub 时，RoboPaper 是一个真正的空库，不会塞入演示论文、分类或标签。这样做的好处是不会让用户误以为示例数据是自己的；代价是第一次使用必须先完成连接，空状态会显得比较“冷”。&lt;/p&gt;
+&lt;h2 id="功能清单"&gt;功能清单
+&lt;/h2&gt;&lt;p&gt;如果把上面的内容压缩成一张功能表：&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;文献入库&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;上传本地 PDF，预览并确认元数据；&lt;/li&gt;
+&lt;li&gt;从 arXiv URL / PDF URL / ID / 版本号导入；&lt;/li&gt;
+&lt;li&gt;自动识别标题、作者、摘要、年份、arXiv ID；&lt;/li&gt;
+&lt;li&gt;同一篇论文支持更新到新版本，保留个人数据。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;组织&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;多级分类，支持新建、重命名、修改父级、删除；&lt;/li&gt;
+&lt;li&gt;标签的创建、重命名、改色、合并、删除；&lt;/li&gt;
+&lt;li&gt;一篇论文多个分类、多个标签；&lt;/li&gt;
+&lt;li&gt;重要程度 1–5 星、阅读状态、Markdown 笔记；&lt;/li&gt;
+&lt;li&gt;批量加分类/标签、批量改状态；&lt;/li&gt;
+&lt;li&gt;拖拽移动论文，Shift 拖拽追加分类；&lt;/li&gt;
+&lt;li&gt;论文/分类重命名时自动移动 PDF。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;检索&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;全局 &lt;code&gt;Cmd/Ctrl + K&lt;/code&gt; 搜索；&lt;/li&gt;
+&lt;li&gt;按标题、作者、分类、标签、arXiv ID、DOI 搜索；&lt;/li&gt;
+&lt;li&gt;表格列排序、列筛选、分页、列宽调整；&lt;/li&gt;
+&lt;li&gt;分类 + 标签 + 重要程度 + 状态组合筛选；&lt;/li&gt;
+&lt;li&gt;Inbox、Recently added、Recently read 三个虚拟视图。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;阅读&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;PDF 翻页、缩放、适合页宽、旋转；&lt;/li&gt;
+&lt;li&gt;目录、缩略图、文本搜索；&lt;/li&gt;
+&lt;li&gt;文本选择和复制；&lt;/li&gt;
+&lt;li&gt;Auto / Original / Night / Sepia 页面颜色；&lt;/li&gt;
+&lt;li&gt;阅读进度、页码、缩放和旋转状态保存；&lt;/li&gt;
+&lt;li&gt;右侧 Inspector、可拖动分割、窄屏抽屉；&lt;/li&gt;
+&lt;li&gt;原始 PDF 下载。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;同步与安全&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;细粒度 PAT 连接私有仓库；&lt;/li&gt;
+&lt;li&gt;浏览器直连 GitHub REST / Git Database API；&lt;/li&gt;
+&lt;li&gt;每次修改一个 commit，非强制推进；&lt;/li&gt;
+&lt;li&gt;冲突检测、重读、重试；&lt;/li&gt;
+&lt;li&gt;阅读位置空闲 20 秒自动保存；&lt;/li&gt;
+&lt;li&gt;Disconnect 清理凭据和缓存；&lt;/li&gt;
+&lt;li&gt;无 CDN、无第三方分析脚本、不渲染用户 HTML。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;导出与适配&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;导出 JSON 快照；&lt;/li&gt;
+&lt;li&gt;导出 BibTeX；&lt;/li&gt;
+&lt;li&gt;亮色/暗色/跟随系统；&lt;/li&gt;
+&lt;li&gt;桌面端可调整侧栏和阅读布局；&lt;/li&gt;
+&lt;li&gt;窄屏适配；&lt;/li&gt;
+&lt;li&gt;空库和断开连接状态。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id="怎么开始用"&gt;怎么开始用
+&lt;/h2&gt;&lt;ol&gt;
+&lt;li&gt;打开 &lt;a class="link" href="https://robopaper.github.io/" target="_blank" rel="noopener"
+&gt;robopaper.github.io&lt;/a&gt;；&lt;/li&gt;
+&lt;li&gt;在 GitHub 创建一个 fine-grained PAT，资源所有者选择自己的账号或组织，只勾选 &lt;code&gt;paper-library&lt;/code&gt; 仓库；&lt;/li&gt;
+&lt;li&gt;权限只需要 &lt;strong&gt;Contents: Read and write&lt;/strong&gt; 和 &lt;strong&gt;Actions: Read and write&lt;/strong&gt;，Metadata 会自动只读；&lt;/li&gt;
+&lt;li&gt;在 Settings 里填写仓库 &lt;code&gt;owner / repo / branch&lt;/code&gt;，粘贴 token，先 &lt;strong&gt;Test connection&lt;/strong&gt;，再 &lt;strong&gt;Connect&lt;/strong&gt;；&lt;/li&gt;
+&lt;li&gt;通过 &lt;strong&gt;Add paper&lt;/strong&gt; 上传 PDF 或导入 arXiv；&lt;/li&gt;
+&lt;li&gt;用分类、标签和阅读状态建立自己的文献库。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;更完整的操作说明在 &lt;a class="link" href="https://github.com/RoboPaper/robopaper.github.io/blob/main/docs/USER_GUIDE.md" target="_blank" rel="noopener"
+&gt;User Guide&lt;/a&gt;。&lt;/p&gt;
+&lt;h2 id="最后"&gt;最后
+&lt;/h2&gt;&lt;p&gt;RoboPaper 的核心并不是“又做了一个论文网站”，而是尝试回答一个问题：&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;如果不想维护服务器，也不想把论文交给第三方服务，能不能用 Git 和一个静态网页，做出一个每天都能用的文献管理与阅读工具？&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;目前的答案是：可以，但需要认真处理并发、文件路径、认证和 PDF 这些“不性感”的细节。GitHub 提供了可靠的存储和版本历史，React 和 EmbedPDF 提供了足够好的交互，剩下的工作就是把它们组织成一个不别扭的工作流。&lt;/p&gt;
+&lt;p&gt;项目还在持续迭代。下一步想补的是更细的阅读标注、更自然的移动端操作，以及在不牺牲隐私的前提下改善大库的检索体验。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;在线体验：&lt;a class="link" href="https://robopaper.github.io" target="_blank" rel="noopener"
+&gt;https://robopaper.github.io&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;前端仓库：&lt;a class="link" href="https://github.com/RoboPaper/robopaper.github.io" target="_blank" rel="noopener"
+&gt;https://github.com/RoboPaper/robopaper.github.io&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;用户指南：&lt;a class="link" href="https://github.com/RoboPaper/robopaper.github.io/blob/main/docs/USER_GUIDE.md" target="_blank" rel="noopener"
+&gt;docs/USER_GUIDE.md&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;架构说明：&lt;a class="link" href="https://github.com/RoboPaper/robopaper.github.io/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener"
+&gt;docs/ARCHITECTURE.md&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</description></item><item><title>Github Proxy | gh-proxy</title><link>https://isneal.github.io/p/gitproxy/</link><pubDate>Thu, 04 Jun 2026 12:00:00 +0800</pubDate><guid>https://isneal.github.io/p/gitproxy/</guid><description>&lt;h2 id="1-配置指令"&gt;1) 配置指令
+&lt;/h2&gt;&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-bash" data-lang="bash"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;git config --global url.&lt;span class="s2"&gt;&amp;#34;https://gh-proxy.com/https://github.com&amp;#34;&lt;/span&gt;.insteadOf &lt;span class="s2"&gt;&amp;#34;https://github.com&amp;#34;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h2 id="2-验证配置成功与否"&gt;2) 验证配置成功与否
+&lt;/h2&gt;&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-bash" data-lang="bash"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;git config --global --get-regexp url.*
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h2 id="3-撤销-恢复"&gt;3) 撤销 恢复
+&lt;/h2&gt;&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-bash" data-lang="bash"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;git config --global --unset url.&lt;span class="s2"&gt;&amp;#34;https://gh-proxy.com/https://github.com&amp;#34;&lt;/span&gt;.insteadOf
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h2 id="4-注意事项"&gt;4) 注意事项
+&lt;/h2&gt;&lt;ol&gt;
+&lt;li&gt;
+&lt;p&gt;SSH 链接：上述配置仅对 HTTPS 协议（&lt;code&gt;https://github.com/...&lt;/code&gt;）生效。如果你使用 SSH 链接（&lt;code&gt;git@github.com:...&lt;/code&gt;），该配置不会起作用。&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;代理稳定性：gh-proxy.com 这类公共代理服务器的稳定性由第三方维护，如果下载速度未见提升或报错，可能是该代理服务器当前的负载过高。&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;</description></item><item><title>Summary of Generative Models</title><link>https://isneal.github.io/p/gm/</link><pubDate>Mon, 05 Jan 2026 12:00:00 +0800</pubDate><guid>https://isneal.github.io/p/gm/</guid><description>&lt;h2 id="高斯混合模型gmm"&gt;高斯混合模型，GMM
+&lt;/h2&gt;&lt;h3 id="定位"&gt;定位
+&lt;/h3&gt;&lt;p&gt;高斯混合模型 (GMM) 是一种概率模型，它将数据表示为多个高斯分布的组合，每个高斯分布都有自己的均值和方差，由混合系数加权。GMM 常用于聚类和密度估计，因为它们能够捕捉复杂的多峰分布，其中数据点可能自然地围绕不同中心聚集，而不是单一均值。&lt;/p&gt;
+&lt;h3 id="概率论基础"&gt;概率论基础
+&lt;/h3&gt;&lt;ol&gt;
+&lt;li&gt;高斯分布&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;概率密度是描述连续型随机变量分布特征的函数，表示随机变量在某点附近单位区间内取值的可能性大小。定义随机变量$X$服从数学期望$\mu$、方差为${\sigma}^2$的高斯分布，记为：&lt;/p&gt;
+$$
+X\sim N(\mu,{\sigma}^2)
+$$&lt;p&gt;则其概率密度为：&lt;/p&gt;
+$$
+f(x)=\frac{1}{{\sigma}\sqrt{2\pi}}exp(-\frac{(x-\mu)^2}{2{\sigma}^2})=\frac{1}{{\sigma}\sqrt{2\pi}}e^{-\frac{(x-\mu)^2}{2{\sigma}^2}}
+$$&lt;p align="center"&gt;
+&lt;img src="Normal_Distribution_PDF.svg" width="400"&gt;
+&lt;/p&gt;
+&lt;p&gt;概率密度如图所示。横轴表示变量$x$，纵轴表示概率密度函数。数学期望$\mu$决定了分布的位置，$\sigma$决定了分布的幅度。均值$\mu=0$，标准差$\sigma=1$的正态分布为标准正态分布。随机变量的取值落在某个区域内的概率为概率密度函数在这个区域上的积分。&lt;/p&gt;
+&lt;ol start="2"&gt;
+&lt;li&gt;期望&lt;/li&gt;
+&lt;li&gt;方差&lt;/li&gt;
+&lt;li&gt;标准差&lt;/li&gt;
+&lt;li&gt;协方差&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id="高斯混合模型"&gt;高斯混合模型
+&lt;/h3&gt;</description></item><item><title>Lost in the Labyrinth, Navigating PhD Directionlessness</title><link>https://isneal.github.io/p/phd-direction/</link><pubDate>Thu, 06 Nov 2025 12:00:00 +0800</pubDate><guid>https://isneal.github.io/p/phd-direction/</guid><description>&lt;p&gt;记录探索研究方向的迷茫与纠结&lt;/p&gt;
+&lt;p&gt;后遗症｜综述广而杂，缺少研究空白和科学问题的总结&lt;/p&gt;
+&lt;p&gt;&amp;ndash;&amp;gt; 复现经典框架&lt;/p&gt;</description></item><item><title>Compliance Control for Robot Manipulation</title><link>https://isneal.github.io/p/compliance/</link><pubDate>Sun, 02 Nov 2025 12:00:00 +0800</pubDate><guid>https://isneal.github.io/p/compliance/</guid><description>&lt;h2 id="impedance-control"&gt;Impedance Control
+&lt;/h2&gt;&lt;h2 id="admittance-control"&gt;Admittance Control
+&lt;/h2&gt;</description></item><item><title>Research Proposal</title><link>https://isneal.github.io/p/research-proposal/</link><pubDate>Sun, 02 Nov 2025 12:00:00 +0800</pubDate><guid>https://isneal.github.io/p/research-proposal/</guid><description>&lt;blockquote&gt;
+&lt;p&gt;Huazhe Xu 开组会讨论内容&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2 id="robot-learning方法-通用框架和基本方法"&gt;robot learning方法 通用框架和基本方法
+&lt;/h2&gt;&lt;p&gt;IL,&lt;/p&gt;
+&lt;p&gt;RL,&lt;/p&gt;
+&lt;p&gt;IL+RL&lt;/p&gt;
+&lt;p&gt;sim2real&lt;/p&gt;
+&lt;h2 id="研究重点对比"&gt;研究重点对比
+&lt;/h2&gt;&lt;h2 id="科学问题"&gt;科学问题
+&lt;/h2&gt;&lt;p&gt;双臂协作？&lt;/p&gt;
+&lt;p&gt;人与机器人协作？&lt;/p&gt;
+&lt;p&gt;本体视觉感知+全身控制&lt;/p&gt;
+&lt;h2 id="技术路线"&gt;技术路线
+&lt;/h2&gt;&lt;h3 id="bimanual-manipulation"&gt;Bimanual Manipulation
+&lt;/h3&gt;&lt;p&gt;Diffusion Policy&lt;/p&gt;
+&lt;p&gt;LfD&lt;/p&gt;
+&lt;p&gt;VLA (LBM | RDT) | 综述&lt;/p&gt;
+&lt;p&gt;World Model | 综述&lt;/p&gt;
+&lt;p&gt;HIL-SERL (RL)&lt;/p&gt;
+&lt;h3 id="low-cost"&gt;Low-Cost
+&lt;/h3&gt;&lt;p&gt;Hardware Software Control Framework&lt;/p&gt;
+&lt;p&gt;Mobile Manipulation&lt;/p&gt;
+&lt;p&gt;研究重点在哪？&lt;/p&gt;
+&lt;h3 id="legged"&gt;Legged
+&lt;/h3&gt;&lt;p&gt;ABS&lt;/p&gt;
+&lt;p&gt;OCS2&lt;/p&gt;
+&lt;p&gt;robot_lab&lt;/p&gt;
+&lt;p&gt;rl_sar&lt;/p&gt;
+&lt;h3 id="humanoid"&gt;Humanoid
+&lt;/h3&gt;&lt;p&gt;robot_lab&lt;/p&gt;
+&lt;p&gt;iDP3&lt;/p&gt;
+&lt;p&gt;OKAMI&lt;/p&gt;
+&lt;p&gt;loco-manipulation&lt;/p&gt;
+&lt;p&gt;vision-based&lt;/p&gt;
+&lt;h2 id="isaac-lab-例程"&gt;Isaac Lab 例程
+&lt;/h2&gt;&lt;h2 id="ama"&gt;AMA
+&lt;/h2&gt;&lt;p&gt;Tianxing, Yitang, Guanya, Huazhe&lt;/p&gt;</description></item><item><title>Diffusion Policy for Robot Manipulation</title><link>https://isneal.github.io/p/dp/</link><pubDate>Wed, 29 Oct 2025 12:00:00 +0800</pubDate><guid>https://isneal.github.io/p/dp/</guid><description>&lt;h2 id="大模型多模态信息融合的方法"&gt;大模型多模态信息融合的方法
+&lt;/h2&gt;&lt;h3 id="cnn-based发源自视觉推理视觉问答"&gt;CNN-based（发源自视觉推理/视觉问答）
+&lt;/h3&gt;&lt;ol&gt;
+&lt;li&gt;
+&lt;p&gt;问题&lt;/p&gt;
+&lt;p&gt;实现文本条件下的图像输出&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;方法&lt;/p&gt;
+&lt;p&gt;FiLM (Feature-wise Linear Modulation)&lt;/p&gt;
+&lt;p&gt;条件编码器（文本、图像等）经过FIlM，产生仿射变换的参数。仿射变换的参数在每个resnet的block中都可以加入，相当于做了一次 attention，可以理解为拿文本信息去attention视觉的内容，而且是从每级的feature上面都是如此。&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id="transformer-based"&gt;Transformer-based
+&lt;/h3&gt;&lt;ol&gt;
+&lt;li&gt;
+&lt;p&gt;常规方法&lt;/p&gt;
+&lt;p&gt;Transformer架构：文本作为值多头注意到图像上&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;CLIP&lt;/p&gt;
+&lt;p&gt;图像条件下的文本（类别）输出&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id="创新点立足点贡献"&gt;创新点/立足点/贡献
+&lt;/h2&gt;&lt;ol&gt;
+&lt;li&gt;闭环动作生成？？预测与执行的关系+优化推理速度，何为闭环？？&lt;/li&gt;
+&lt;li&gt;状态动作条件概率分布 | 联合分布——条件分布&lt;/li&gt;
+&lt;li&gt;transformer架构的diffusion policy | cnn diffusion —— transformer diffusion&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id="前序工作"&gt;前序工作
+&lt;/h2&gt;&lt;ol&gt;
+&lt;li&gt;
+&lt;p&gt;CNN-based diffusion model for planning&lt;/p&gt;
+&lt;p&gt;Planning with Diffusion for Flexible Behavior Synthesis&lt;/p&gt;
+&lt;p&gt;&lt;a class="link" href="https://jannerm.github.io/" target="_blank" rel="noopener"
+&gt;Michael Janner&lt;/a&gt;&lt;em&gt;, &lt;a class="link" href="https://yilundu.github.io/" target="_blank" rel="noopener"
+&gt;Yilun Du&lt;/a&gt;&lt;/em&gt;, &lt;a class="link" href="https://cocosci.mit.edu/josh" target="_blank" rel="noopener"
+&gt;Joshua Tenenbaum&lt;/a&gt;, and &lt;a class="link" href="https://people.eecs.berkeley.edu/~svlevine/" target="_blank" rel="noopener"
+&gt;Sergey Levine&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Behavior transformer w/o diffusion&lt;/p&gt;
+&lt;p&gt;Behavior Transformers: Cloning k modes with one stone&lt;/p&gt;
+&lt;p&gt;&lt;a class="link" href="https://mahis.life/" target="_blank" rel="noopener"
+&gt;Nur Muhammad (Mahi) Shafiullah,&lt;/a&gt; &lt;a class="link" href="https://jeffcui.com/" target="_blank" rel="noopener"
+&gt;Zichen Jeff Cui,&lt;/a&gt; &lt;a class="link" href="https://artys.page/" target="_blank" rel="noopener"
+&gt;Ariuntaya Altanzaya,&lt;/a&gt; &lt;a class="link" href="https://lerrelpinto.com/" target="_blank" rel="noopener"
+&gt;Lerrel Pinto&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;引申学习&lt;/p&gt;
+&lt;p&gt;&lt;a class="link" href="https://arxiv.org/pdf/1706.03762" target="_blank" rel="noopener"
+&gt;Attention Is All You Need 2017&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a class="link" href="https://arxiv.org/pdf/2010.11929" target="_blank" rel="noopener"
+&gt;ViT 2020&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Diffusion Model &lt;a class="link" href="https://arxiv.org/pdf/1503.03585" target="_blank" rel="noopener"
+&gt;[1-2015]&lt;/a&gt; &lt;a class="link" href="https://arxiv.org/pdf/1907.05600" target="_blank" rel="noopener"
+&gt;[2-2019]&lt;/a&gt; &lt;a class="link" href="https://arxiv.org/pdf/2006.11239" target="_blank" rel="noopener"
+&gt;[3-DDPM-2020]&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a class="link" href="https://arxiv.org/pdf/2212.09748" target="_blank" rel="noopener"
+&gt;Diffusion Transformer 2023&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a class="link" href="https://arxiv.org/pdf/2410.07864" target="_blank" rel="noopener"
+&gt;RDT 2024&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a class="link" href="https://arxiv.org/pdf/2304.13705" target="_blank" rel="noopener"
+&gt;ACT 2023&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Flow Matching &lt;a class="link" href="https://arxiv.org/pdf/2409.01083v1" target="_blank" rel="noopener"
+&gt;[1-2024]&lt;/a&gt; &lt;a class="link" href="https://arxiv.org/pdf/2410.24164" target="_blank" rel="noopener"
+&gt;[2-pi0-2024]&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;</description></item><item><title>Github Sync | ROS2 Workspace</title><link>https://isneal.github.io/p/git/</link><pubDate>Wed, 29 Oct 2025 12:00:00 +0800</pubDate><guid>https://isneal.github.io/p/git/</guid><description>&lt;h2 id="1-准备确认git身份"&gt;1) 准备：确认Git身份
+&lt;/h2&gt;&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;span class="lnt"&gt;3
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-bash" data-lang="bash"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;git --version
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;git config --global user.name &lt;span class="s2"&gt;&amp;#34;Your Name&amp;#34;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;git config --global user.email &lt;span class="s2"&gt;&amp;#34;you@example.com&amp;#34;&lt;/span&gt; &lt;span class="c1"&gt;# 用 GitHub 绑定过的邮箱&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h2 id="2-github建立空仓库"&gt;2) github建立空仓库
+&lt;/h2&gt;&lt;p&gt;建立空白仓库，不需要加入任何readme，license&lt;/p&gt;
+&lt;h2 id="3-本地初始化仓库"&gt;3) 本地初始化仓库
+&lt;/h2&gt;&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;span class="lnt"&gt;3
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-bash" data-lang="bash"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nb"&gt;cd&lt;/span&gt; ~/ros2_ws/src
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;git init
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;git branch -M main &lt;span class="c1"&gt;# 直接把默认分支命名为 main（推荐）&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h2 id="4-首次commit"&gt;4) 首次commit
+&lt;/h2&gt;&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;span class="lnt"&gt;3
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-bash" data-lang="bash"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;git add .
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;git status &lt;span class="c1"&gt;# 确认没有把 build/install/log 混进来&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;git commit -m &lt;span class="s2"&gt;&amp;#34;feat: initialize ROS2 workspace (ignore build/install/log)&amp;#34;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h2 id="5-绑定远程并推送"&gt;5) 绑定远程并推送
+&lt;/h2&gt;&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-bash" data-lang="bash"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;git remote add origin &amp;lt;REMOTE_URL&amp;gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;git push -u origin main
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h2 id="可选先拉取后推送"&gt;（可选）先拉取后推送
+&lt;/h2&gt;&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;span class="lnt"&gt;3
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-bash" data-lang="bash"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;git remote add origin &amp;lt;REMOTE_URL&amp;gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;git pull --rebase origin main &lt;span class="c1"&gt;# 把远端 README 合并到本地提交之前&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;git push -u origin main
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h2 id="后续更新"&gt;（后续更新）
+&lt;/h2&gt;&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;span class="lnt"&gt;3
+&lt;/span&gt;&lt;span class="lnt"&gt;4
+&lt;/span&gt;&lt;span class="lnt"&gt;5
+&lt;/span&gt;&lt;span class="lnt"&gt;6
+&lt;/span&gt;&lt;span class="lnt"&gt;7
+&lt;/span&gt;&lt;span class="lnt"&gt;8
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-bash" data-lang="bash"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="c1"&gt;# 1. 查看状态&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;git status
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="c1"&gt;# 2. 选择要提交的改动&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;git add -A &lt;span class="c1"&gt;# 或者：git add &amp;lt;path/to/file&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="c1"&gt;# 3. 写清楚提交信息（建议英文动词开头）&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;git commit -m &lt;span class="s2"&gt;&amp;#34;fix: correct TF broadcaster for NED&amp;lt;-&amp;gt;base_link&amp;#34;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="c1"&gt;# 4. 推送&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;git push
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;</description></item><item><title>Ubuntu 22.04 Installation and Configuration</title><link>https://isneal.github.io/p/ubuntu22-installation/</link><pubDate>Sun, 26 Oct 2025 00:00:00 +0000</pubDate><guid>https://isneal.github.io/p/ubuntu22-installation/</guid><description>&lt;h2 id="一安装ubuntu系统"&gt;一、安装Ubuntu系统
+&lt;/h2&gt;&lt;h3 id="11-制作启动u盘"&gt;1.1 制作启动U盘
+&lt;/h3&gt;&lt;ol&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;a class="link" href="https://mirrors.tuna.tsinghua.edu.cn/" target="_blank" rel="noopener"
+&gt;清华镜像网站&lt;/a&gt;下载ubuntu-22.04.4-desktop-amd64.iso&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;a class="link" href="https://rufus.ie/zh/#google_vignette" target="_blank" rel="noopener"
+&gt;Rufus&lt;/a&gt;软件制作Ubuntu启动盘&lt;/p&gt;
+&lt;img src="rufus.png" width="250" alt="Rufus 制作启动盘界面"&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;磁盘分区：磁盘管理压缩分区&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id="12-分区配置"&gt;1.2 分区配置
+&lt;/h3&gt;&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;分区&lt;/th&gt;
+&lt;th&gt;大小 (MB)&lt;/th&gt;
+&lt;th&gt;分区类型&lt;/th&gt;
+&lt;th&gt;文件系统&lt;/th&gt;
+&lt;th&gt;挂载点&lt;/th&gt;
+&lt;th&gt;说明&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;/dev/sda1&lt;/td&gt;
+&lt;td&gt;2,000&lt;/td&gt;
+&lt;td&gt;主分区&lt;/td&gt;
+&lt;td&gt;FAT32&lt;/td&gt;
+&lt;td&gt;/boot/efi&lt;/td&gt;
+&lt;td&gt;EFI 系统分区，存储 UEFI 启动文件&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;/dev/sda2&lt;/td&gt;
+&lt;td&gt;2,000&lt;/td&gt;
+&lt;td&gt;主分区&lt;/td&gt;
+&lt;td&gt;ext4&lt;/td&gt;
+&lt;td&gt;/boot&lt;/td&gt;
+&lt;td&gt;存储内核和启动文件，独立分区便于维护&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;/dev/sda3&lt;/td&gt;
+&lt;td&gt;32,000&lt;/td&gt;
+&lt;td&gt;主分区&lt;/td&gt;
+&lt;td&gt;swap&lt;/td&gt;
+&lt;td&gt;swap&lt;/td&gt;
+&lt;td&gt;交换分区，支持 32GB 内存休眠&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;/dev/sda4&lt;/td&gt;
+&lt;td&gt;256,000&lt;/td&gt;
+&lt;td&gt;主分区&lt;/td&gt;
+&lt;td&gt;ext4&lt;/td&gt;
+&lt;td&gt;/&lt;/td&gt;
+&lt;td&gt;根目录，存储系统文件和软件&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;/dev/sda5&lt;/td&gt;
+&lt;td&gt;708,000&lt;/td&gt;
+&lt;td&gt;逻辑分区&lt;/td&gt;
+&lt;td&gt;ext4&lt;/td&gt;
+&lt;td&gt;/home&lt;/td&gt;
+&lt;td&gt;用户数据分区，占用剩余空间&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h2 id="二黑屏问题解决"&gt;二、黑屏问题解决
+&lt;/h2&gt;&lt;h3 id="21-安装之前黑屏"&gt;2.1 安装之前黑屏
+&lt;/h3&gt;&lt;ol&gt;
+&lt;li&gt;安装时，先选择&amp;quot; try or install ubuntu&amp;quot;, 此时不要按enter，按&amp;quot;e&amp;quot;进入编辑模式；&lt;/li&gt;
+&lt;li&gt;进入命令行模式, 找到 quiet splash，用nomodeset替换“- - -”，然后按F10启动系统，就可以进入桌面了&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id="安装完成重启之后黑屏"&gt;安装完成重启之后黑屏
+&lt;/h3&gt;&lt;ol&gt;
+&lt;li&gt;
+&lt;p&gt;重启电脑；&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;选择&amp;quot;Advanced options for Ubuntu&amp;quot;打开Ubuntu的高级选项；&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;选择&amp;quot;recovery mode&amp;quot;恢复模式进入；&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;选择&amp;quot;Drop to root shell prompt&amp;quot;，打开root shell 命令行页面；&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;命令行中输入&amp;quot;sudo vi /etc/default/grub&amp;quot;修改grub文件；&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;修改grub文件内容；&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;span class="lnt"&gt;3
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-bash" data-lang="bash"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;1.输入i进入编辑模式，通过键盘的上下左右按键来移动光标，再编辑文本。
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;2.将GRUB_CMDLINE_LINUX_DEFAULT&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;quiet splash&amp;#34;&lt;/span&gt;&lt;span class="nv"&gt;修改为GRUB_CMDLINE_LINUX_DEFAULT&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;quiet splash nomodeset&amp;#34;&lt;/span&gt;。
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;3.点击Esc退出编辑模式，再输入:wq保存grub文件。
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;更新文件并重启；&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;span class="lnt"&gt;3
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-bash" data-lang="bash"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;1.先sudo update-grub更新引导程序的配置。
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;2.再执行reboot重启Ubuntu。
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;等待重启，即可成功进入Ubuntu。&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id="三显卡驱动安装"&gt;三、显卡驱动安装
+&lt;/h2&gt;&lt;h2 id="四wifi驱动安装"&gt;四、WIFI驱动安装
+&lt;/h2&gt;&lt;h2 id="五软件安装"&gt;五、软件安装
+&lt;/h2&gt;&lt;h3 id="输入法配置"&gt;输入法配置
+&lt;/h3&gt;&lt;h2 id="六ros2-安装"&gt;六、ROS2 安装
+&lt;/h2&gt;&lt;h2 id="七cudapytorchconda安装"&gt;七、CUDA、Pytorch、conda安装
+&lt;/h2&gt;&lt;h2 id="八isaac-sim安装"&gt;八、Isaac Sim安装
+&lt;/h2&gt;&lt;h2 id="九isaac-lab安装"&gt;九、Isaac Lab安装
+&lt;/h2&gt;</description></item><item><title>Markdown Syntax Guide</title><link>https://isneal.github.io/p/markdown-syntax-guide/</link><pubDate>Thu, 07 Sep 2023 00:00:00 +0000</pubDate><guid>https://isneal.github.io/p/markdown-syntax-guide/</guid><description>&lt;p&gt;This article offers a sample of basic Markdown syntax that can be used in Hugo content files, also it shows whether basic HTML elements are decorated with CSS in a Hugo theme.&lt;/p&gt;
+&lt;h2 id="headings"&gt;Headings
+&lt;/h2&gt;&lt;p&gt;The following HTML &lt;code&gt;&amp;lt;h1&amp;gt;&lt;/code&gt;—&lt;code&gt;&amp;lt;h6&amp;gt;&lt;/code&gt; elements represent six levels of section headings. &lt;code&gt;&amp;lt;h1&amp;gt;&lt;/code&gt; is the highest section level while &lt;code&gt;&amp;lt;h6&amp;gt;&lt;/code&gt; is the lowest.&lt;/p&gt;
+&lt;h1 id="h1"&gt;H1
+&lt;/h1&gt;&lt;h2 id="h2"&gt;H2
+&lt;/h2&gt;&lt;h3 id="h3"&gt;H3
+&lt;/h3&gt;&lt;h4 id="h4"&gt;H4
+&lt;/h4&gt;&lt;h5 id="h5"&gt;H5
+&lt;/h5&gt;&lt;h6 id="h6"&gt;H6
+&lt;/h6&gt;&lt;h2 id="paragraph"&gt;Paragraph
+&lt;/h2&gt;&lt;p&gt;Xerum, quo qui aut unt expliquam qui dolut labo. Aque venitatiusda cum, voluptionse latur sitiae dolessi aut parist aut dollo enim qui voluptate ma dolestendit peritin re plis aut quas inctum laceat est volestemque commosa as cus endigna tectur, offic to cor sequas etum rerum idem sintibus eiur? Quianimin porecus evelectur, cum que nis nust voloribus ratem aut omnimi, sitatur? Quiatem. Nam, omnis sum am facea corem alique molestrunt et eos evelece arcillit ut aut eos eos nus, sin conecerem erum fuga. Ri oditatquam, ad quibus unda veliamenimin cusam et facea ipsamus es exerum sitate dolores editium rerore eost, temped molorro ratiae volorro te reribus dolorer sperchicium faceata tiustia prat.&lt;/p&gt;
+&lt;p&gt;Itatur? Quiatae cullecum rem ent aut odis in re eossequodi nonsequ idebis ne sapicia is sinveli squiatum, core et que aut hariosam ex eat.&lt;/p&gt;
+&lt;h2 id="blockquotes"&gt;Blockquotes
+&lt;/h2&gt;&lt;p&gt;The blockquote element represents content that is quoted from another source, optionally with a citation which must be within a &lt;code&gt;footer&lt;/code&gt; or &lt;code&gt;cite&lt;/code&gt; element, and optionally with in-line changes such as annotations and abbreviations.&lt;/p&gt;
+&lt;h3 id="blockquote-without-attribution"&gt;Blockquote without attribution
+&lt;/h3&gt;&lt;blockquote&gt;
+&lt;p&gt;Tiam, ad mint andaepu dandae nostion secatur sequo quae.
+&lt;strong&gt;Note&lt;/strong&gt; that you can use &lt;em&gt;Markdown syntax&lt;/em&gt; within a blockquote.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h3 id="blockquote-with-attribution"&gt;Blockquote with attribution
+&lt;/h3&gt;&lt;blockquote&gt;
+&lt;p&gt;Don&amp;rsquo;t communicate by sharing memory, share memory by communicating.&lt;br&gt;
+— &lt;cite&gt;Rob Pike&lt;sup id="fnref:1"&gt;&lt;a href="#fn:1" class="footnote-ref" role="doc-noteref"&gt;1&lt;/a&gt;&lt;/sup&gt;&lt;/cite&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2 id="tables"&gt;Tables
+&lt;/h2&gt;&lt;p&gt;Tables aren&amp;rsquo;t part of the core Markdown spec, but Hugo supports supports them out-of-the-box.&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Name&lt;/th&gt;
+&lt;th&gt;Age&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;Bob&lt;/td&gt;
+&lt;td&gt;27&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Alice&lt;/td&gt;
+&lt;td&gt;23&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3 id="inline-markdown-within-tables"&gt;Inline Markdown within tables
+&lt;/h3&gt;&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Italics&lt;/th&gt;
+&lt;th&gt;Bold&lt;/th&gt;
+&lt;th&gt;Code&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;em&gt;italics&lt;/em&gt;&lt;/td&gt;
+&lt;td&gt;&lt;strong&gt;bold&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;code&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;A&lt;/th&gt;
+&lt;th&gt;B&lt;/th&gt;
+&lt;th&gt;C&lt;/th&gt;
+&lt;th&gt;D&lt;/th&gt;
+&lt;th&gt;E&lt;/th&gt;
+&lt;th&gt;F&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;Lorem ipsum dolor sit amet, consectetur adipiscing elit.&lt;/td&gt;
+&lt;td&gt;Phasellus ultricies, sapien non euismod aliquam, dui ligula tincidunt odio, at accumsan nulla sapien eget ex.&lt;/td&gt;
+&lt;td&gt;Proin eleifend dictum ipsum, non euismod ipsum pulvinar et. Vivamus sollicitudin, quam in pulvinar aliquam, metus elit pretium purus&lt;/td&gt;
+&lt;td&gt;Proin sit amet velit nec enim imperdiet vehicula.&lt;/td&gt;
+&lt;td&gt;Ut bibendum vestibulum quam, eu egestas turpis gravida nec&lt;/td&gt;
+&lt;td&gt;Sed scelerisque nec turpis vel viverra. Vivamus vitae pretium sapien&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h2 id="code-blocks"&gt;Code Blocks
+&lt;/h2&gt;&lt;h3 id="code-block-with-backticks"&gt;Code block with backticks
+&lt;/h3&gt;&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt; 1
+&lt;/span&gt;&lt;span class="lnt"&gt; 2
+&lt;/span&gt;&lt;span class="lnt"&gt; 3
+&lt;/span&gt;&lt;span class="lnt"&gt; 4
+&lt;/span&gt;&lt;span class="lnt"&gt; 5
+&lt;/span&gt;&lt;span class="lnt"&gt; 6
+&lt;/span&gt;&lt;span class="lnt"&gt; 7
+&lt;/span&gt;&lt;span class="lnt"&gt; 8
+&lt;/span&gt;&lt;span class="lnt"&gt; 9
+&lt;/span&gt;&lt;span class="lnt"&gt;10
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-html" data-lang="html"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="cp"&gt;&amp;lt;!doctype html&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;&amp;lt;&lt;/span&gt;&lt;span class="nt"&gt;html&lt;/span&gt; &lt;span class="na"&gt;lang&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;#34;en&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;&amp;lt;&lt;/span&gt;&lt;span class="nt"&gt;head&lt;/span&gt;&lt;span class="p"&gt;&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;&amp;lt;&lt;/span&gt;&lt;span class="nt"&gt;meta&lt;/span&gt; &lt;span class="na"&gt;charset&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="s"&gt;&amp;#34;utf-8&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;&amp;lt;&lt;/span&gt;&lt;span class="nt"&gt;title&lt;/span&gt;&lt;span class="p"&gt;&amp;gt;&lt;/span&gt;Example HTML5 Document&lt;span class="p"&gt;&amp;lt;/&lt;/span&gt;&lt;span class="nt"&gt;title&lt;/span&gt;&lt;span class="p"&gt;&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;&amp;lt;/&lt;/span&gt;&lt;span class="nt"&gt;head&lt;/span&gt;&lt;span class="p"&gt;&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;&amp;lt;&lt;/span&gt;&lt;span class="nt"&gt;body&lt;/span&gt;&lt;span class="p"&gt;&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;&amp;lt;&lt;/span&gt;&lt;span class="nt"&gt;p&lt;/span&gt;&lt;span class="p"&gt;&amp;gt;&lt;/span&gt;Test&lt;span class="p"&gt;&amp;lt;/&lt;/span&gt;&lt;span class="nt"&gt;p&lt;/span&gt;&lt;span class="p"&gt;&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;&amp;lt;/&lt;/span&gt;&lt;span class="nt"&gt;body&lt;/span&gt;&lt;span class="p"&gt;&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;&amp;lt;/&lt;/span&gt;&lt;span class="nt"&gt;html&lt;/span&gt;&lt;span class="p"&gt;&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h3 id="code-block-indented-with-four-spaces"&gt;Code block indented with four spaces
+&lt;/h3&gt;&lt;pre&gt;&lt;code&gt;&amp;lt;!doctype html&amp;gt;
+&amp;lt;html lang=&amp;quot;en&amp;quot;&amp;gt;
+&amp;lt;head&amp;gt;
+&amp;lt;meta charset=&amp;quot;utf-8&amp;quot;&amp;gt;
+&amp;lt;title&amp;gt;Example HTML5 Document&amp;lt;/title&amp;gt;
+&amp;lt;/head&amp;gt;
+&amp;lt;body&amp;gt;
+&amp;lt;p&amp;gt;Test&amp;lt;/p&amp;gt;
+&amp;lt;/body&amp;gt;
+&amp;lt;/html&amp;gt;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3 id="diff-code-block"&gt;Diff code block
+&lt;/h3&gt;&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;span class="lnt"&gt;3
+&lt;/span&gt;&lt;span class="lnt"&gt;4
+&lt;/span&gt;&lt;span class="lnt"&gt;5
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-diff" data-lang="diff"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;[dependencies.bevy]
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;git = &amp;#34;https://github.com/bevyengine/bevy&amp;#34;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;rev = &amp;#34;11f52b8c72fc3a568e8bb4a4cd1f3eb025ac2e13&amp;#34;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="gd"&gt;- features = [&amp;#34;dynamic&amp;#34;]
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="gi"&gt;+ features = [&amp;#34;jpeg&amp;#34;, &amp;#34;dynamic&amp;#34;]
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h3 id="one-line-code-block"&gt;One line code block
+&lt;/h3&gt;&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-html" data-lang="html"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;&amp;lt;&lt;/span&gt;&lt;span class="nt"&gt;p&lt;/span&gt;&lt;span class="p"&gt;&amp;gt;&lt;/span&gt;A paragraph&lt;span class="p"&gt;&amp;lt;/&lt;/span&gt;&lt;span class="nt"&gt;p&lt;/span&gt;&lt;span class="p"&gt;&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h2 id="list-types"&gt;List Types
+&lt;/h2&gt;&lt;h3 id="ordered-list"&gt;Ordered List
+&lt;/h3&gt;&lt;ol&gt;
+&lt;li&gt;First item&lt;/li&gt;
+&lt;li&gt;Second item&lt;/li&gt;
+&lt;li&gt;Third item&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id="unordered-list"&gt;Unordered List
+&lt;/h3&gt;&lt;ul&gt;
+&lt;li&gt;List item&lt;/li&gt;
+&lt;li&gt;Another item&lt;/li&gt;
+&lt;li&gt;And another item&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="nested-list"&gt;Nested list
+&lt;/h3&gt;&lt;ul&gt;
+&lt;li&gt;Fruit
+&lt;ul&gt;
+&lt;li&gt;Apple&lt;/li&gt;
+&lt;li&gt;Orange&lt;/li&gt;
+&lt;li&gt;Banana&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;Dairy
+&lt;ul&gt;
+&lt;li&gt;Milk&lt;/li&gt;
+&lt;li&gt;Cheese&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id="other-elements--abbr-sub-sup-kbd-mark"&gt;Other Elements — abbr, sub, sup, kbd, mark
+&lt;/h2&gt;&lt;p&gt;&lt;abbr title="Graphics Interchange Format"&gt;GIF&lt;/abbr&gt; is a bitmap image format.&lt;/p&gt;
+&lt;p&gt;H&lt;sub&gt;2&lt;/sub&gt;O&lt;/p&gt;
+&lt;p&gt;X&lt;sup&gt;n&lt;/sup&gt; + Y&lt;sup&gt;n&lt;/sup&gt; = Z&lt;sup&gt;n&lt;/sup&gt;&lt;/p&gt;
+&lt;p&gt;Press &lt;kbd&gt;CTRL&lt;/kbd&gt; + &lt;kbd&gt;ALT&lt;/kbd&gt; + &lt;kbd&gt;Delete&lt;/kbd&gt; to end the session.&lt;/p&gt;
+&lt;p&gt;Most &lt;mark&gt;salamanders&lt;/mark&gt; are nocturnal, and hunt for insects, worms, and other small creatures.&lt;/p&gt;
+&lt;div class="footnotes" role="doc-endnotes"&gt;
+&lt;hr&gt;
+&lt;ol&gt;
+&lt;li id="fn:1"&gt;
+&lt;p&gt;The above quote is excerpted from Rob Pike&amp;rsquo;s &lt;a class="link" href="https://www.youtube.com/watch?v=PAAkCSZUG1c" target="_blank" rel="noopener"
+&gt;talk&lt;/a&gt; during Gopherfest, November 18, 2015.&amp;#160;&lt;a href="#fnref:1" class="footnote-backref" role="doc-backlink"&gt;&amp;#x21a9;&amp;#xfe0e;&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/div&gt;</description></item><item><title>Image gallery</title><link>https://isneal.github.io/p/image-gallery/</link><pubDate>Sat, 26 Aug 2023 00:00:00 +0000</pubDate><guid>https://isneal.github.io/p/image-gallery/</guid><description>&lt;img src="https://isneal.github.io/p/image-gallery/2.jpg" alt="Featured image of post Image gallery" /&gt;&lt;p&gt;Hugo theme Stack supports the creation of interactive image galleries using Markdown. It&amp;rsquo;s powered by &lt;a class="link" href="https://photoswipe.com/" target="_blank" rel="noopener"
+&gt;PhotoSwipe&lt;/a&gt; and its syntax was inspired by &lt;a class="link" href="https://typlog.com/" target="_blank" rel="noopener"
+&gt;Typlog&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;To use this feature, the image must be in the same directory as the Markdown file, as it uses Hugo&amp;rsquo;s page bundle feature to read the dimensions of the image. &lt;strong&gt;External images are not supported.&lt;/strong&gt;&lt;/p&gt;
+&lt;h2 id="syntax"&gt;Syntax
+&lt;/h2&gt;&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-markdown" data-lang="markdown"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;![&lt;span class="nt"&gt;Image 1&lt;/span&gt;](&lt;span class="na"&gt;1.jpg&lt;/span&gt;) ![&lt;span class="nt"&gt;Image 2&lt;/span&gt;](&lt;span class="na"&gt;2.jpg&lt;/span&gt;)
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h2 id="result"&gt;Result
+&lt;/h2&gt;&lt;p&gt;&lt;img src="https://isneal.github.io/p/image-gallery/1.jpg"
+width="2000"
+height="1400"
+srcset="https://isneal.github.io/p/image-gallery/1_hu_32a169d2afcbcc04.jpg 480w, https://isneal.github.io/p/image-gallery/1_hu_3a73c825de3f86b8.jpg 1024w"
+loading="lazy"
+alt="Image 1"
+class="gallery-image"
+data-flex-grow="142"
+data-flex-basis="342px"
+&gt; &lt;img src="https://isneal.github.io/p/image-gallery/2.jpg"
+width="1500"
+height="2250"
+srcset="https://isneal.github.io/p/image-gallery/2_hu_2a56812cdca2c35e.jpg 480w, https://isneal.github.io/p/image-gallery/2_hu_70fe5bdaa5eb1f20.jpg 1024w"
+loading="lazy"
+alt="Image 2"
+class="gallery-image"
+data-flex-grow="66"
+data-flex-basis="160px"
+&gt;&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;Photo by &lt;a class="link" href="https://unsplash.com/@mymind" target="_blank" rel="noopener"
+&gt;mymind&lt;/a&gt; and &lt;a class="link" href="https://unsplash.com/@lukechesser" target="_blank" rel="noopener"
+&gt;Luke Chesser&lt;/a&gt; on &lt;a class="link" href="https://unsplash.com/" target="_blank" rel="noopener"
+&gt;Unsplash&lt;/a&gt;&lt;/p&gt;
+&lt;/blockquote&gt;</description></item><item><title>Shortcodes</title><link>https://isneal.github.io/p/shortcodes/</link><pubDate>Fri, 25 Aug 2023 00:00:00 +0000</pubDate><guid>https://isneal.github.io/p/shortcodes/</guid><description>&lt;img src="https://isneal.github.io/p/shortcodes/cover.jpg" alt="Featured image of post Shortcodes" /&gt;&lt;p&gt;For more details, check out the &lt;a class="link" href="https://stack.jimmycai.com/writing/shortcodes" target="_blank" rel="noopener"
+&gt;documentation&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id="bilibili-video"&gt;Bilibili video
+&lt;/h2&gt;
+&lt;div class="video-wrapper"&gt;
+&lt;iframe src="https://player.bilibili.com/player.html?as_wide=1&amp;amp;high_quality=1&amp;amp;page=1&amp;bvid=BV1d4411N7zD"
+scrolling="no"
+frameborder="no"
+framespacing="0"
+allowfullscreen="true"
+&gt;
+&lt;/iframe&gt;
+&lt;/div&gt;
+&lt;h2 id="tencent-video"&gt;Tencent video
+&lt;/h2&gt;
+&lt;div class="video-wrapper"&gt;
+&lt;iframe src="https://v.qq.com/txp/iframe/player.html?vid=g0014r3khdw&amp;auto=0"
+scrolling="no"
+frameborder="no"
+framespacing="0"
+allowfullscreen="true"
+&gt;
+&lt;/iframe&gt;
+&lt;/div&gt;
+&lt;h2 id="youtube-video"&gt;YouTube video
+&lt;/h2&gt;&lt;div class="video-wrapper"&gt;
+&lt;iframe loading="lazy"
+src="https://www.youtube.com/embed/0qwALOOvUik"
+allowfullscreen
+title="YouTube Video"
+&gt;
+&lt;/iframe&gt;
+&lt;/div&gt;
+&lt;h2 id="generic-video-file"&gt;Generic video file
+&lt;/h2&gt;&lt;div class="video-wrapper"&gt;
+&lt;video
+controls
+src="https://www.w3schools.com/tags/movie.mp4"
+&gt;
+&lt;p&gt;
+Your browser doesn't support HTML5 video. Here is a
+&lt;a href="https://www.w3schools.com/tags/movie.mp4"&gt;link to the video&lt;/a&gt; instead.
+&lt;/p&gt;
+&lt;/video&gt;
+&lt;/div&gt;
+&lt;h2 id="gist"&gt;Gist
+&lt;/h2&gt;&lt;script src="https://gist.github.com/CaiJimmy/e2751a943de10b2a5b3a8a6c2120cb86.js"&gt;&lt;/script&gt;
+&lt;h2 id="gitlab"&gt;GitLab
+&lt;/h2&gt;&lt;script
+type="application/javascript"
+src="https://gitlab.com/-/snippets/2589724.js"
+&gt;&lt;/script&gt;
+&lt;h2 id="quote"&gt;Quote
+&lt;/h2&gt;&lt;blockquote&gt;
+&lt;p&gt;Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.&lt;/p&gt;&lt;span class="cite"&gt;&lt;span&gt;― &lt;/span&gt;&lt;span&gt;A famous person, &lt;/span&gt;&lt;a href="https://en.wikipedia.org/wiki/Book"&gt;&lt;cite&gt;The book they wrote&lt;/cite&gt;&lt;/a&gt;&lt;/span&gt;&lt;/blockquote&gt;
+&lt;hr&gt;
+&lt;blockquote&gt;
+&lt;p&gt;Photo by &lt;a class="link" href="https://unsplash.com/@codioful" target="_blank" rel="noopener"
+&gt;Codioful&lt;/a&gt; on &lt;a class="link" href="https://unsplash.com/photos/WDSN62Qdxuk" target="_blank" rel="noopener"
+&gt;Unsplash&lt;/a&gt;&lt;/p&gt;
+&lt;/blockquote&gt;</description></item><item><title>Math Typesetting</title><link>https://isneal.github.io/p/math-typesetting/</link><pubDate>Thu, 24 Aug 2023 00:00:00 +0000</pubDate><guid>https://isneal.github.io/p/math-typesetting/</guid><description>&lt;p&gt;Stack has built-in support for math typesetting using &lt;a class="link" href="https://katex.org/" target="_blank" rel="noopener"
+&gt;KaTeX&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;It&amp;rsquo;s not enabled by default side-wide,&lt;/strong&gt; but you can enable it for individual posts by adding &lt;code&gt;math: true&lt;/code&gt; to the front matter. Or you can enable it side-wide by adding &lt;code&gt;math = true&lt;/code&gt; to the &lt;code&gt;params.article&lt;/code&gt; section in &lt;code&gt;config.toml&lt;/code&gt;.&lt;/p&gt;
+&lt;h2 id="inline-math"&gt;Inline math
+&lt;/h2&gt;&lt;p&gt;This is an inline mathematical expression: $\varphi = \dfrac{1+\sqrt5}{2}= 1.6180339887…$&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-markdown" data-lang="markdown"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;$\varphi = \dfrac{1+\sqrt5}{2}= 1.6180339887…$
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h2 id="block-math"&gt;Block math
+&lt;/h2&gt;$$
+\varphi = 1+\frac{1} {1+\frac{1} {1+\frac{1} {1+\cdots} } }
+$$&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;span class="lnt"&gt;3
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-markdown" data-lang="markdown"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;$$
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; \varphi = 1+\frac{1} {1+\frac{1} {1+\frac{1} {1+\cdots} } }
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;$$
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;$$
+f(x) = \int_{-\infty}^\infty\hat f(\xi)\,e^{2 \pi i \xi x}\,d\xi
+$$&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;span class="lnt"&gt;3
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-markdown" data-lang="markdown"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;$$
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; f(x) = \int_{-\infty}^\infty\hat f(\xi)\,e^{2 \pi i \xi x}\,d\xi
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;$$
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;</description></item><item><title>Archives</title><link>https://isneal.github.io/archives/</link><pubDate>Sun, 06 Mar 2022 00:00:00 +0000</pubDate><guid>https://isneal.github.io/archives/</guid><description/></item><item><title>Links</title><link>https://isneal.github.io/links/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://isneal.github.io/links/</guid><description>&lt;p&gt;To use this feature, add &lt;code&gt;links&lt;/code&gt; section to frontmatter.&lt;/p&gt;
+&lt;p&gt;This page&amp;rsquo;s frontmatter:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;span class="lnt"&gt;3
+&lt;/span&gt;&lt;span class="lnt"&gt;4
+&lt;/span&gt;&lt;span class="lnt"&gt;5
+&lt;/span&gt;&lt;span class="lnt"&gt;6
+&lt;/span&gt;&lt;span class="lnt"&gt;7
+&lt;/span&gt;&lt;span class="lnt"&gt;8
+&lt;/span&gt;&lt;span class="lnt"&gt;9
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-yaml" data-lang="yaml"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nt"&gt;links&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;- &lt;span class="nt"&gt;title&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l"&gt;GitHub&lt;/span&gt;&lt;span class="w"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;description&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l"&gt;GitHub is the world&amp;#39;s largest software development platform.&lt;/span&gt;&lt;span class="w"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;website&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l"&gt;https://github.com&lt;/span&gt;&lt;span class="w"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;image&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l"&gt;https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png&lt;/span&gt;&lt;span class="w"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;- &lt;span class="nt"&gt;title&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l"&gt;TypeScript&lt;/span&gt;&lt;span class="w"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;description&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l"&gt;TypeScript is a typed superset of JavaScript that compiles to plain JavaScript.&lt;/span&gt;&lt;span class="w"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;website&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l"&gt;https://www.typescriptlang.org&lt;/span&gt;&lt;span class="w"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nt"&gt;image&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="l"&gt;ts-logo-128.jpg&lt;/span&gt;&lt;span class="w"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;&lt;code&gt;image&lt;/code&gt; field accepts both local and external images.&lt;/p&gt;</description></item><item><title>Search</title><link>https://isneal.github.io/search/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://isneal.github.io/search/</guid><description/></item></channel></rss>

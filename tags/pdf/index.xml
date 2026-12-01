@@ -1,0 +1,503 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Pdf on Neal</title><link>https://isneal.github.io/tags/pdf/</link><description>Recent content in Pdf on Neal</description><generator>Hugo -- gohugo.io</generator><language>en-us</language><lastBuildDate>Tue, 01 Dec 2026 13:45:00 +0800</lastBuildDate><atom:link href="https://isneal.github.io/tags/pdf/index.xml" rel="self" type="application/rss+xml"/><item><title>RoboPaper Robot-Related Paper Management Platform</title><link>https://isneal.github.io/p/robopaper-web/</link><pubDate>Tue, 01 Dec 2026 13:45:00 +0800</pubDate><guid>https://isneal.github.io/p/robopaper-web/</guid><description>&lt;blockquote&gt;
+&lt;p&gt;在线体验：&lt;a class="link" href="https://robopaper.github.io/" target="_blank" rel="noopener"
+&gt;robopaper.github.io&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;前端代码：&lt;a class="link" href="https://github.com/RoboPaper/robopaper.github.io" target="_blank" rel="noopener"
+&gt;RoboPaper/robopaper.github.io&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;数据仓库：私有 GitHub 仓库，不公开。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;读论文的时候，最麻烦的往往不是“读”，而是读之前的整理和读之后的找回：PDF 散在下载目录里，文件名各不相同；读完的进度、笔记、重要程度记在不同地方；想按研究方向找一篇很久以前看过的论文，只能靠回忆和搜索历史。&lt;/p&gt;
+&lt;p&gt;我想要的是一个足够轻、但又能真正每天使用的个人文献库：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;打开网页就能看论文，不依赖本地客户端；&lt;/li&gt;
+&lt;li&gt;PDF、分类、标签、笔记和阅读进度都在自己的账号下；&lt;/li&gt;
+&lt;li&gt;不需要维护服务器、数据库和对象存储；&lt;/li&gt;
+&lt;li&gt;数据可以备份、可以迁移，不被某个 SaaS 锁死。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;最后做出来的就是 &lt;strong&gt;RoboPaper&lt;/strong&gt;。它不是一个要替代 Zotero 的“大而全”产品，而是一个围绕个人研究工作流设计的 Web 工具：&lt;strong&gt;GitHub 负责存数据，浏览器负责交互和阅读，GitHub Pages 负责部署&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://raw.githubusercontent.com/RoboPaper/robopaper.github.io/main/docs/screenshots/ui-refactor/after/overview-light.png"
+loading="lazy"
+alt="RoboPaper Overview"
+&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;图 1：Overview。左侧是共享导航，右侧是论文表格和筛选条件。&lt;/em&gt;&lt;/p&gt;
+&lt;h2 id="先看它有什么"&gt;先看它有什么
+&lt;/h2&gt;&lt;p&gt;RoboPaper 目前覆盖了一条完整的个人文献工作流：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;入库&lt;/strong&gt;：上传本地 PDF，或者粘贴 arXiv 链接/ID 自动抓取元数据和 PDF；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;整理&lt;/strong&gt;：多级分类、标签、重要程度、阅读状态、批量修改；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;检索&lt;/strong&gt;：按标题、作者、分类、标签、arXiv ID、DOI 搜索，&lt;code&gt;Cmd/Ctrl + K&lt;/code&gt; 打开全局搜索；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;阅读&lt;/strong&gt;：PDF 缩放、翻页、目录、缩略图、文本搜索、旋转、下载，支持 Auto、Original、Night、Sepia 四种页面颜色；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;记录&lt;/strong&gt;：Markdown 笔记、1–5 星重要程度、阅读进度、最近阅读；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;同步&lt;/strong&gt;：阅读位置空闲 20 秒后自动保存，也可以手动 &lt;strong&gt;Sync now&lt;/strong&gt;；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;管理&lt;/strong&gt;：重命名分类时同步移动 PDF，删除论文时可选删除附件，支持导出 JSON 和 BibTeX；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;多端&lt;/strong&gt;：桌面端可拖动调整左右侧栏，窄屏下 Inspector 自动变成抽屉。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;界面不是“论文列表 + PDF iframe”的简单拼接。Overview 和 Reader 共用一套导航、主题和筛选状态，论文在列表和阅读器之间切换时不会丢失上下文。&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://raw.githubusercontent.com/RoboPaper/robopaper.github.io/main/docs/screenshots/ui-refactor/after/reader-dark.png"
+loading="lazy"
+alt="Reader"
+&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;图 2：Reader。左侧仍是文献库，右侧是 PDF 和可折叠的论文 Inspector。&lt;/em&gt;&lt;/p&gt;
+&lt;h2 id="总体思路把-github-当作后端"&gt;总体思路：把 GitHub 当作后端
+&lt;/h2&gt;&lt;p&gt;RoboPaper 没有自建后端，也没有数据库。整个系统可以概括成下面这张图：&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt; 1
+&lt;/span&gt;&lt;span class="lnt"&gt; 2
+&lt;/span&gt;&lt;span class="lnt"&gt; 3
+&lt;/span&gt;&lt;span class="lnt"&gt; 4
+&lt;/span&gt;&lt;span class="lnt"&gt; 5
+&lt;/span&gt;&lt;span class="lnt"&gt; 6
+&lt;/span&gt;&lt;span class="lnt"&gt; 7
+&lt;/span&gt;&lt;span class="lnt"&gt; 8
+&lt;/span&gt;&lt;span class="lnt"&gt; 9
+&lt;/span&gt;&lt;span class="lnt"&gt;10
+&lt;/span&gt;&lt;span class="lnt"&gt;11
+&lt;/span&gt;&lt;span class="lnt"&gt;12
+&lt;/span&gt;&lt;span class="lnt"&gt;13
+&lt;/span&gt;&lt;span class="lnt"&gt;14
+&lt;/span&gt;&lt;span class="lnt"&gt;15
+&lt;/span&gt;&lt;span class="lnt"&gt;16
+&lt;/span&gt;&lt;span class="lnt"&gt;17
+&lt;/span&gt;&lt;span class="lnt"&gt;18
+&lt;/span&gt;&lt;span class="lnt"&gt;19
+&lt;/span&gt;&lt;span class="lnt"&gt;20
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;┌──────────────────────────────────────────────┐
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ Browser │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ React SPA │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ ├─ Overview / Reader / Settings │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ ├─ workspace state + operation validation │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ ├─ GitHub REST client │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ └─ EmbedPDF + PDFium WASM │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;└───────────────────┬──────────────────────────┘
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; │ HTTPS + fine-grained PAT
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; ▼
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;┌──────────────────────────────────────────────┐
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ Private GitHub repository: paper-library │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ papers.json │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ categories.json │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ tags.json │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ pdfs/&amp;lt;category&amp;gt;/&amp;lt;paper-title&amp;gt;.pdf │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ .github/workflows/ (arXiv import) │
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;└──────────────────────────────────────────────┘
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;前端是纯静态站点，部署在 GitHub Pages 上。用户通过一个细粒度的 Personal Access Token 访问自己的私有数据仓库。所有读写都直接走 GitHub REST API；浏览器不经过我的服务器，我也没有任何服务器可以接触用户的论文。&lt;/p&gt;
+&lt;p&gt;这套方案最直接的好处是：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;没有运维成本&lt;/strong&gt;：没有数据库迁移、对象存储、队列和定时任务服务器；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;数据是自己的&lt;/strong&gt;：JSON 和 PDF 都在自己的 GitHub 仓库里，随时可以 clone、备份、迁移；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;天然有版本历史&lt;/strong&gt;：每次修改都是一个 Git commit，误删可以回滚；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;权限边界清晰&lt;/strong&gt;：PAT 只授予一个数据仓库的 Contents / Actions 权限；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;部署简单&lt;/strong&gt;：&lt;code&gt;git push&lt;/code&gt; 之后 GitHub Pages 自动构建。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;代价也很明显：GitHub 不是为“文档数据库”设计的，浏览器端要自己处理并发、冲突和文件大小限制。这些取舍后面会详细说。&lt;/p&gt;
+&lt;h2 id="数据模型三个索引--一棵-pdf-目录"&gt;数据模型：三个索引 + 一棵 PDF 目录
+&lt;/h2&gt;&lt;p&gt;数据仓库的结构大致如下：&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt; 1
+&lt;/span&gt;&lt;span class="lnt"&gt; 2
+&lt;/span&gt;&lt;span class="lnt"&gt; 3
+&lt;/span&gt;&lt;span class="lnt"&gt; 4
+&lt;/span&gt;&lt;span class="lnt"&gt; 5
+&lt;/span&gt;&lt;span class="lnt"&gt; 6
+&lt;/span&gt;&lt;span class="lnt"&gt; 7
+&lt;/span&gt;&lt;span class="lnt"&gt; 8
+&lt;/span&gt;&lt;span class="lnt"&gt; 9
+&lt;/span&gt;&lt;span class="lnt"&gt;10
+&lt;/span&gt;&lt;span class="lnt"&gt;11
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;paper-library/
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;├── papers.json
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;├── categories.json
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;├── tags.json
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;├── pdfs/
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ ├── RL/
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ │ └── Example-Paper.pdf
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ └── VLA/
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;│ └── Another-Paper.pdf
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;└── .github/
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; └── workflows/
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;&lt;code&gt;papers.json&lt;/code&gt; 是论文主索引，每篇论文大致长这样：&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt; 1
+&lt;/span&gt;&lt;span class="lnt"&gt; 2
+&lt;/span&gt;&lt;span class="lnt"&gt; 3
+&lt;/span&gt;&lt;span class="lnt"&gt; 4
+&lt;/span&gt;&lt;span class="lnt"&gt; 5
+&lt;/span&gt;&lt;span class="lnt"&gt; 6
+&lt;/span&gt;&lt;span class="lnt"&gt; 7
+&lt;/span&gt;&lt;span class="lnt"&gt; 8
+&lt;/span&gt;&lt;span class="lnt"&gt; 9
+&lt;/span&gt;&lt;span class="lnt"&gt;10
+&lt;/span&gt;&lt;span class="lnt"&gt;11
+&lt;/span&gt;&lt;span class="lnt"&gt;12
+&lt;/span&gt;&lt;span class="lnt"&gt;13
+&lt;/span&gt;&lt;span class="lnt"&gt;14
+&lt;/span&gt;&lt;span class="lnt"&gt;15
+&lt;/span&gt;&lt;span class="lnt"&gt;16
+&lt;/span&gt;&lt;span class="lnt"&gt;17
+&lt;/span&gt;&lt;span class="lnt"&gt;18
+&lt;/span&gt;&lt;span class="lnt"&gt;19
+&lt;/span&gt;&lt;span class="lnt"&gt;20
+&lt;/span&gt;&lt;span class="lnt"&gt;21
+&lt;/span&gt;&lt;span class="lnt"&gt;22
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-json" data-lang="json"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;id&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;paper_...&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;title&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;Example Paper&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;authors&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;...&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;],&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;year&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="mi"&gt;2026&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;venue&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;arXiv&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;arxiv_id&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;2608.19182&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;category_ids&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;category-rl&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;],&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;tag_ids&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="p"&gt;[&lt;/span&gt;&lt;span class="s2"&gt;&amp;#34;tag-sim2real&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;],&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;importance&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="mi"&gt;4&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;status&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;reading&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;notes&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;...&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;pdf&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;path&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;pdfs/RL/Example-Paper.pdf&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;sha256&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;...&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;size_bytes&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="mi"&gt;20085674&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;},&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;reading_progress&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;page&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="mi"&gt;3&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nt"&gt;&amp;#34;zoom&amp;#34;&lt;/span&gt;&lt;span class="p"&gt;:&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;page-width&amp;#34;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="p"&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;分类和标签分别放在 &lt;code&gt;categories.json&lt;/code&gt;、&lt;code&gt;tags.json&lt;/code&gt;。分类通过 &lt;code&gt;parent_id&lt;/code&gt; 和 &lt;code&gt;order&lt;/code&gt; 表达层级与排序；一篇论文可以有多个分类，也可以有多个标签。&lt;strong&gt;分类是“文件夹语义”，标签是“横向属性”&lt;/strong&gt;，两者不混在一起。&lt;/p&gt;
+&lt;p&gt;PDF 的路径采用可读的：&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;pdfs/&amp;lt;primary-category&amp;gt;/&amp;lt;paper-title&amp;gt;.pdf
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;重名时追加数字后缀。这样即使脱离 RoboPaper，只看仓库也能快速找到文件。代价是重命名论文标题、修改主分类或重命名分类时，需要同时移动 PDF；这部分逻辑放在同一个 commit 里完成。&lt;/p&gt;
+&lt;h2 id="写入路径用-git-commit-当事务"&gt;写入路径：用 Git commit 当“事务”
+&lt;/h2&gt;&lt;p&gt;这是整个项目最关键、也最容易出问题的部分。&lt;/p&gt;
+&lt;p&gt;浏览器端的每次写操作大致遵循下面的流程：&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;span class="lnt"&gt;3
+&lt;/span&gt;&lt;span class="lnt"&gt;4
+&lt;/span&gt;&lt;span class="lnt"&gt;5
+&lt;/span&gt;&lt;span class="lnt"&gt;6
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;1. 读取分支 HEAD
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;2. 拉取 HEAD 上的三个 JSON 索引
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;3. 在本地应用一个“窄操作”
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;4. 校验新的 Library
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;5. 创建 blob / tree / commit
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;6. 以 non-force 方式推进分支
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;伪代码大概是：&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt; 1
+&lt;/span&gt;&lt;span class="lnt"&gt; 2
+&lt;/span&gt;&lt;span class="lnt"&gt; 3
+&lt;/span&gt;&lt;span class="lnt"&gt; 4
+&lt;/span&gt;&lt;span class="lnt"&gt; 5
+&lt;/span&gt;&lt;span class="lnt"&gt; 6
+&lt;/span&gt;&lt;span class="lnt"&gt; 7
+&lt;/span&gt;&lt;span class="lnt"&gt; 8
+&lt;/span&gt;&lt;span class="lnt"&gt; 9
+&lt;/span&gt;&lt;span class="lnt"&gt;10
+&lt;/span&gt;&lt;span class="lnt"&gt;11
+&lt;/span&gt;&lt;span class="lnt"&gt;12
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-ts" data-lang="ts"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="kr"&gt;const&lt;/span&gt; &lt;span class="nx"&gt;head&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="k"&gt;await&lt;/span&gt; &lt;span class="nx"&gt;getRef&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="nx"&gt;branch&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="kr"&gt;const&lt;/span&gt; &lt;span class="nx"&gt;library&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="k"&gt;await&lt;/span&gt; &lt;span class="nx"&gt;loadIndexes&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="nx"&gt;head&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="kr"&gt;const&lt;/span&gt; &lt;span class="nx"&gt;next&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="nx"&gt;applyOperation&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="nx"&gt;library&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="nx"&gt;operation&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nx"&gt;validateLibrary&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="nx"&gt;next&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="kr"&gt;const&lt;/span&gt; &lt;span class="nx"&gt;commit&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="k"&gt;await&lt;/span&gt; &lt;span class="nx"&gt;createCommit&lt;/span&gt;&lt;span class="p"&gt;({&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nx"&gt;parent&lt;/span&gt;: &lt;span class="kt"&gt;head&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; &lt;span class="nx"&gt;files&lt;/span&gt;: &lt;span class="kt"&gt;changedFiles&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="nx"&gt;next&lt;/span&gt;&lt;span class="p"&gt;),&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="p"&gt;})&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="k"&gt;await&lt;/span&gt; &lt;span class="nx"&gt;updateRef&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="nx"&gt;branch&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="nx"&gt;commit&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="p"&gt;{&lt;/span&gt;&lt;span class="nx"&gt;force&lt;/span&gt;: &lt;span class="kt"&gt;false&lt;/span&gt;&lt;span class="p"&gt;})&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;这里的几个设计点很重要：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;不 force push&lt;/strong&gt;。如果远端在读取和提交之间前进了，更新会失败，然后重新读取、重新应用操作、再提交。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;一次操作一个 commit&lt;/strong&gt;。论文元数据、分类变化和 PDF 移动尽量放在同一个 commit 里，避免出现“索引已经改了，但 PDF 还在旧目录”的中间状态。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;移动 PDF 不重新上传&lt;/strong&gt;。Git 的 blob 是不可变的，移动文件时复用原来的 blob SHA，只改 tree；对于几十 MB 的 PDF，这能省掉一次完整的下载和上传。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;旧表单不会盲目覆盖新数据&lt;/strong&gt;。如果用户打开编辑框后，远端已有更新，提交时会比较原始字段，避免把别人刚改的内容覆盖掉。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;GitHub 的 Git Database API 不提供传统数据库那种事务，但“读 HEAD → 构造一个基于该 HEAD 的 commit → 非强制推进 ref”这个模式，已经能满足个人文献库的并发需求。&lt;/p&gt;
+&lt;h2 id="技术路线"&gt;技术路线
+&lt;/h2&gt;&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;层&lt;/th&gt;
+&lt;th&gt;选择&lt;/th&gt;
+&lt;th&gt;原因&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;UI&lt;/td&gt;
+&lt;td&gt;React 19 + TypeScript + Vite&lt;/td&gt;
+&lt;td&gt;组件化、类型安全、静态构建简单&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;样式&lt;/td&gt;
+&lt;td&gt;Tailwind CSS 4 + Radix UI / Shadcn&lt;/td&gt;
+&lt;td&gt;快速搭建一致的设计系统，可访问性好&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;表格&lt;/td&gt;
+&lt;td&gt;TanStack Table&lt;/td&gt;
+&lt;td&gt;排序、筛选、分页、列宽和行选择能力完整&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;可调整布局&lt;/td&gt;
+&lt;td&gt;React Resizable Panels + 自定义拖拽条&lt;/td&gt;
+&lt;td&gt;Reader 的 PDF/Inspector 分割，以及可拖动的文献库侧栏&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;PDF&lt;/td&gt;
+&lt;td&gt;EmbedPDF + 本地 PDFium WASM&lt;/td&gt;
+&lt;td&gt;浏览器内渲染，支持文本选择、搜索和主题处理&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;搜索&lt;/td&gt;
+&lt;td&gt;Fuse.js&lt;/td&gt;
+&lt;td&gt;在本地索引上做模糊搜索，不需要后端&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;数据&lt;/td&gt;
+&lt;td&gt;GitHub REST API + Git Database API&lt;/td&gt;
+&lt;td&gt;直接读写私有仓库，无自建服务&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;异步任务&lt;/td&gt;
+&lt;td&gt;GitHub Actions&lt;/td&gt;
+&lt;td&gt;下载 arXiv PDF、提交结果，不依赖用户保持页面打开&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;测试&lt;/td&gt;
+&lt;td&gt;Vitest + Playwright&lt;/td&gt;
+&lt;td&gt;单元测试和 Chromium/WebKit 端到端回归&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3 id="为什么用哈希路由"&gt;为什么用哈希路由
+&lt;/h3&gt;&lt;p&gt;站点是纯静态的，没有服务端 rewrite。路由使用：&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;span class="lnt"&gt;3
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;#/
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;#/reader/&amp;lt;paper-id&amp;gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;#/settings/&amp;lt;section&amp;gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;哈希路由刷新时不会向服务器请求一个不存在的路径，GitHub Pages 不需要额外配置。论文 ID 直接出现在 URL 里，刷新、分享和浏览器前进/后退都能工作。&lt;/p&gt;
+&lt;h3 id="为什么-pdf-阅读器要自托管"&gt;为什么 PDF 阅读器要自托管
+&lt;/h3&gt;&lt;p&gt;EmbedPDF 需要 PDF worker、字体和 PDFium 的 WASM 资源。RoboPaper 把这些资源作为 Vite 构建产物放在同源路径下，而不是从 CDN 加载：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;不依赖第三方 CDN 的可用性；&lt;/li&gt;
+&lt;li&gt;不把阅读行为暴露给额外域名；&lt;/li&gt;
+&lt;li&gt;和 GitHub Pages 的静态部署方式匹配；&lt;/li&gt;
+&lt;li&gt;可以通过同源策略控制资源加载。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;PDF 字节从私有仓库的 Contents API 读取后，会先检查索引中的大小和 SHA-256，再交给 PDFium 渲染。阅读器只拿到一个本地的 &lt;code&gt;File&lt;/code&gt;，不需要把 PDF 再上传到另一个服务。&lt;/p&gt;
+&lt;h2 id="页面与交互"&gt;页面与交互
+&lt;/h2&gt;&lt;h3 id="共享的文献库侧栏"&gt;共享的文献库侧栏
+&lt;/h3&gt;&lt;p&gt;Overview 和 Reader 共用同一个侧栏。它包含：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Workspace&lt;/strong&gt;：Overview / Reader / Settings；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Library&lt;/strong&gt;：All papers、Inbox、Recently added、Recently read；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Categories&lt;/strong&gt;：可折叠的递归分类树；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Tags&lt;/strong&gt;：标签过滤；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Papers&lt;/strong&gt;：当前筛选条件下的论文。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;分类树的交互刻意区分了“展开”和“选中”：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;点击左侧箭头只展开/折叠，不改变主页面；&lt;/li&gt;
+&lt;li&gt;点击分类名称会回到 Overview，并显示该分类及所有子分类下的论文；&lt;/li&gt;
+&lt;li&gt;支持键盘 Enter/Space 选中，左右方向键折叠/展开；&lt;/li&gt;
+&lt;li&gt;分类的展开状态和侧栏宽度会持久化；分类/标签的筛选是当前会话状态。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;侧栏本身可以拖动调整宽度，宽度保存在 localStorage 中；双击边缘恢复默认值。Reader 右侧的 PDF/Inspector 分割线也可以拖动，两个宽度互不影响。&lt;/p&gt;
+&lt;h3 id="overview"&gt;Overview
+&lt;/h3&gt;&lt;p&gt;Overview 提供两种浏览方式：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;表格视图&lt;/strong&gt;：按标题、作者、年份、分类、标签、重要程度、状态等列排序和筛选；&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;文件夹视图&lt;/strong&gt;：按分类层级展开，适合按研究方向浏览。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;表格支持多选，然后把选中的论文批量加入分类或标签，或者批量修改阅读状态。论文行支持拖拽到分类上移动；按住 Shift 拖拽则是“追加分类”，不是替换。&lt;/p&gt;
+&lt;h3 id="reader"&gt;Reader
+&lt;/h3&gt;&lt;p&gt;Reader 是一个独立的哈希路由页面，但复用同一个侧栏。页面主体分为 PDF 和 Inspector 两部分：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;PDF 工具栏提供翻页、目录、缩略图、缩放、文本搜索、旋转和下载；&lt;/li&gt;
+&lt;li&gt;Inspector 显示元数据、标签、重要程度、阅读状态和 Markdown 笔记；&lt;/li&gt;
+&lt;li&gt;窄屏时 Inspector 自动变为右侧抽屉；&lt;/li&gt;
+&lt;li&gt;最大化按钮可以临时隐藏 Inspector，专注阅读。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;阅读位置不是每次滚动都写 GitHub，而是空闲 20 秒后同步一次；关闭页面前可以点击 &lt;strong&gt;Sync now&lt;/strong&gt; 立即保存。这样既不会频繁产生 commit，也不会轻易丢失进度。&lt;/p&gt;
+&lt;h2 id="arxiv-导入把下载交给-actions"&gt;arXiv 导入：把“下载”交给 Actions
+&lt;/h2&gt;&lt;p&gt;arXiv 导入分两个阶段，外部抓取都交给 GitHub Actions，浏览器只负责输入、展示和确认。&lt;/p&gt;
+&lt;p&gt;第一阶段是 &lt;strong&gt;preview&lt;/strong&gt;：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;用户粘贴 &lt;code&gt;https://arxiv.org/abs/...&lt;/code&gt;、PDF 链接或 arXiv ID；&lt;/li&gt;
+&lt;li&gt;前端解析出规范化的 ID 和版本；&lt;/li&gt;
+&lt;li&gt;浏览器通过 &lt;code&gt;workflow_dispatch&lt;/code&gt; 触发 preview 工作流；&lt;/li&gt;
+&lt;li&gt;Action 从 arXiv 拉取元数据，把结果写到私有 job-result 分支；&lt;/li&gt;
+&lt;li&gt;前端轮询 workflow 状态，读取结果并展示标题、作者、摘要、年份等；&lt;/li&gt;
+&lt;li&gt;用户确认，必要时修改字段。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;第二阶段是 &lt;strong&gt;import&lt;/strong&gt;：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;浏览器再次触发工作流，带上用户确认后的元数据和固定版本；&lt;/li&gt;
+&lt;li&gt;Action 下载那个 arXiv 版本；&lt;/li&gt;
+&lt;li&gt;校验 PDF，写入 &lt;code&gt;pdfs/&amp;lt;category&amp;gt;/...&lt;/code&gt;；&lt;/li&gt;
+&lt;li&gt;更新三个 JSON 索引，创建一个 commit；&lt;/li&gt;
+&lt;li&gt;把结果写到私有 job-result 分支；&lt;/li&gt;
+&lt;li&gt;前端读取结果，清理临时分支。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;这样做的好处很实际：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;arXiv 的 PDF 下载和元数据抓取都放在 runner 上，浏览器不需要处理跨域和大文件；&lt;/li&gt;
+&lt;li&gt;固定版本号，避免“今天导入的 PDF 和明天再下载的不是同一版”；&lt;/li&gt;
+&lt;li&gt;结果通过 Git 分支回传，浏览器用同一套 GitHub 认证读取，不需要开放 artifact 下载；&lt;/li&gt;
+&lt;li&gt;如果论文已经存在，更新版本时会保留用户自己的评分、状态、笔记、阅读位置、分类和标签。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id="一些真实的取舍"&gt;一些真实的取舍
+&lt;/h2&gt;&lt;h3 id="1-github-不是数据库"&gt;1. GitHub 不是数据库
+&lt;/h3&gt;&lt;p&gt;它没有 SQL、没有事务、没有服务端查询。所有“查询”都在浏览器里完成，所有“事务”都要自己用 commit 模拟。&lt;/p&gt;
+&lt;p&gt;这换来了零运维和数据可迁移，但也意味着：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;数据量大时，浏览器需要把索引全部拉下来；&lt;/li&gt;
+&lt;li&gt;并发写入要靠 non-force ref 更新和重试；&lt;/li&gt;
+&lt;li&gt;跨多个仓库的关联查询不适合；&lt;/li&gt;
+&lt;li&gt;大文件和历史增长要自己控制。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;所以 RoboPaper 的定位很明确：&lt;strong&gt;个人或小团队的文献库&lt;/strong&gt;，不是多租户 SaaS。&lt;/p&gt;
+&lt;h3 id="2-全局搜索搜的是元数据不是所有-pdf-全文"&gt;2. 全局搜索搜的是元数据，不是所有 PDF 全文
+&lt;/h3&gt;&lt;p&gt;Overview 的搜索基于本地 JSON 索引，覆盖标题、作者、标签、分类、arXiv ID、DOI 等字段。它不会预先解析所有 PDF 做全文索引。&lt;/p&gt;
+&lt;p&gt;PDF 内部的全文搜索由 Reader 提供，范围是当前打开的论文。这是一个有意的取舍：对个人库来说，元数据搜索已经能解决大多数“找论文”的问题；全量 PDF 解析会显著增加构建、存储和隐私成本。&lt;/p&gt;
+&lt;h3 id="3-token-安全是静态应用绕不开的问题"&gt;3. Token 安全是静态应用绕不开的问题
+&lt;/h3&gt;&lt;p&gt;RoboPaper 使用 fine-grained PAT，只授予一个私有数据仓库的 Contents 和 Actions 权限。默认把 token 放在 &lt;strong&gt;sessionStorage&lt;/strong&gt;，关闭标签页就失效；只有用户显式勾选 &lt;strong&gt;Remember this device&lt;/strong&gt; 才写入 localStorage。&lt;/p&gt;
+&lt;p&gt;即使如此，token 仍然可被同源脚本读取。因此：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;不要在不可信的设备上勾选记住；&lt;/li&gt;
+&lt;li&gt;不要给 token 超过必要的仓库和权限；&lt;/li&gt;
+&lt;li&gt;怀疑泄露时立即在 GitHub 撤销；&lt;/li&gt;
+&lt;li&gt;Disconnect 会清理凭据、本地库和 PDF 缓存。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="4-文件大小和-git-历史"&gt;4. 文件大小和 Git 历史
+&lt;/h3&gt;&lt;p&gt;单篇 PDF 上传限制为 25 MiB。GitHub 对单个文件、仓库大小和历史体积都有自己的限制，PDF 又通常是二进制大文件，所以这个项目更适合“个人论文库”，不适合把整个实验室的论文都塞进一个仓库。&lt;/p&gt;
+&lt;h3 id="5-没有示例数据的空状态"&gt;5. 没有示例数据的空状态
+&lt;/h3&gt;&lt;p&gt;未连接 GitHub 时，RoboPaper 是一个真正的空库，不会塞入演示论文、分类或标签。这样做的好处是不会让用户误以为示例数据是自己的；代价是第一次使用必须先完成连接，空状态会显得比较“冷”。&lt;/p&gt;
+&lt;h2 id="功能清单"&gt;功能清单
+&lt;/h2&gt;&lt;p&gt;如果把上面的内容压缩成一张功能表：&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;文献入库&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;上传本地 PDF，预览并确认元数据；&lt;/li&gt;
+&lt;li&gt;从 arXiv URL / PDF URL / ID / 版本号导入；&lt;/li&gt;
+&lt;li&gt;自动识别标题、作者、摘要、年份、arXiv ID；&lt;/li&gt;
+&lt;li&gt;同一篇论文支持更新到新版本，保留个人数据。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;组织&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;多级分类，支持新建、重命名、修改父级、删除；&lt;/li&gt;
+&lt;li&gt;标签的创建、重命名、改色、合并、删除；&lt;/li&gt;
+&lt;li&gt;一篇论文多个分类、多个标签；&lt;/li&gt;
+&lt;li&gt;重要程度 1–5 星、阅读状态、Markdown 笔记；&lt;/li&gt;
+&lt;li&gt;批量加分类/标签、批量改状态；&lt;/li&gt;
+&lt;li&gt;拖拽移动论文，Shift 拖拽追加分类；&lt;/li&gt;
+&lt;li&gt;论文/分类重命名时自动移动 PDF。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;检索&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;全局 &lt;code&gt;Cmd/Ctrl + K&lt;/code&gt; 搜索；&lt;/li&gt;
+&lt;li&gt;按标题、作者、分类、标签、arXiv ID、DOI 搜索；&lt;/li&gt;
+&lt;li&gt;表格列排序、列筛选、分页、列宽调整；&lt;/li&gt;
+&lt;li&gt;分类 + 标签 + 重要程度 + 状态组合筛选；&lt;/li&gt;
+&lt;li&gt;Inbox、Recently added、Recently read 三个虚拟视图。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;阅读&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;PDF 翻页、缩放、适合页宽、旋转；&lt;/li&gt;
+&lt;li&gt;目录、缩略图、文本搜索；&lt;/li&gt;
+&lt;li&gt;文本选择和复制；&lt;/li&gt;
+&lt;li&gt;Auto / Original / Night / Sepia 页面颜色；&lt;/li&gt;
+&lt;li&gt;阅读进度、页码、缩放和旋转状态保存；&lt;/li&gt;
+&lt;li&gt;右侧 Inspector、可拖动分割、窄屏抽屉；&lt;/li&gt;
+&lt;li&gt;原始 PDF 下载。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;同步与安全&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;细粒度 PAT 连接私有仓库；&lt;/li&gt;
+&lt;li&gt;浏览器直连 GitHub REST / Git Database API；&lt;/li&gt;
+&lt;li&gt;每次修改一个 commit，非强制推进；&lt;/li&gt;
+&lt;li&gt;冲突检测、重读、重试；&lt;/li&gt;
+&lt;li&gt;阅读位置空闲 20 秒自动保存；&lt;/li&gt;
+&lt;li&gt;Disconnect 清理凭据和缓存；&lt;/li&gt;
+&lt;li&gt;无 CDN、无第三方分析脚本、不渲染用户 HTML。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;导出与适配&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;导出 JSON 快照；&lt;/li&gt;
+&lt;li&gt;导出 BibTeX；&lt;/li&gt;
+&lt;li&gt;亮色/暗色/跟随系统；&lt;/li&gt;
+&lt;li&gt;桌面端可调整侧栏和阅读布局；&lt;/li&gt;
+&lt;li&gt;窄屏适配；&lt;/li&gt;
+&lt;li&gt;空库和断开连接状态。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id="怎么开始用"&gt;怎么开始用
+&lt;/h2&gt;&lt;ol&gt;
+&lt;li&gt;打开 &lt;a class="link" href="https://robopaper.github.io/" target="_blank" rel="noopener"
+&gt;robopaper.github.io&lt;/a&gt;；&lt;/li&gt;
+&lt;li&gt;在 GitHub 创建一个 fine-grained PAT，资源所有者选择自己的账号或组织，只勾选 &lt;code&gt;paper-library&lt;/code&gt; 仓库；&lt;/li&gt;
+&lt;li&gt;权限只需要 &lt;strong&gt;Contents: Read and write&lt;/strong&gt; 和 &lt;strong&gt;Actions: Read and write&lt;/strong&gt;，Metadata 会自动只读；&lt;/li&gt;
+&lt;li&gt;在 Settings 里填写仓库 &lt;code&gt;owner / repo / branch&lt;/code&gt;，粘贴 token，先 &lt;strong&gt;Test connection&lt;/strong&gt;，再 &lt;strong&gt;Connect&lt;/strong&gt;；&lt;/li&gt;
+&lt;li&gt;通过 &lt;strong&gt;Add paper&lt;/strong&gt; 上传 PDF 或导入 arXiv；&lt;/li&gt;
+&lt;li&gt;用分类、标签和阅读状态建立自己的文献库。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;更完整的操作说明在 &lt;a class="link" href="https://github.com/RoboPaper/robopaper.github.io/blob/main/docs/USER_GUIDE.md" target="_blank" rel="noopener"
+&gt;User Guide&lt;/a&gt;。&lt;/p&gt;
+&lt;h2 id="最后"&gt;最后
+&lt;/h2&gt;&lt;p&gt;RoboPaper 的核心并不是“又做了一个论文网站”，而是尝试回答一个问题：&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;如果不想维护服务器，也不想把论文交给第三方服务，能不能用 Git 和一个静态网页，做出一个每天都能用的文献管理与阅读工具？&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;目前的答案是：可以，但需要认真处理并发、文件路径、认证和 PDF 这些“不性感”的细节。GitHub 提供了可靠的存储和版本历史，React 和 EmbedPDF 提供了足够好的交互，剩下的工作就是把它们组织成一个不别扭的工作流。&lt;/p&gt;
+&lt;p&gt;项目还在持续迭代。下一步想补的是更细的阅读标注、更自然的移动端操作，以及在不牺牲隐私的前提下改善大库的检索体验。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;在线体验：&lt;a class="link" href="https://robopaper.github.io" target="_blank" rel="noopener"
+&gt;https://robopaper.github.io&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;前端仓库：&lt;a class="link" href="https://github.com/RoboPaper/robopaper.github.io" target="_blank" rel="noopener"
+&gt;https://github.com/RoboPaper/robopaper.github.io&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;用户指南：&lt;a class="link" href="https://github.com/RoboPaper/robopaper.github.io/blob/main/docs/USER_GUIDE.md" target="_blank" rel="noopener"
+&gt;docs/USER_GUIDE.md&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;架构说明：&lt;a class="link" href="https://github.com/RoboPaper/robopaper.github.io/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener"
+&gt;docs/ARCHITECTURE.md&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</description></item></channel></rss>
